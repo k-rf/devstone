@@ -1,6 +1,8 @@
+<!-- cspell:words Mantine -->
+
 # Design System
 
-W3C DTCG（Design Tokens Community Group）仕様と Chakra UI v3 をベースにした、
+W3C DTCG（Design Tokens Community Group）仕様と Style Dictionary v5・Chakra UI v3 をベースにした、
 プロジェクト共通のデザインシステムです。
 
 ## 💡 設計思想
@@ -16,25 +18,26 @@ W3C DTCG（Design Tokens Community Group）仕様と Chakra UI v3 をベース�
    エイリアスパス自動補完（Template Literal Types）、およびテーマ間の構造一致を強制する
    `ThemeContract` 型を提供し、不正な定義や不整合をコンパイル時に防ぎます。
 3. **関心の分離と一方向の依存関係**
-   トークン定義層（`@devstone/design-system-tokens`）を特定の UI フレームワークや変換ツールから
-   完全に独立させ、上流のトークンから下流の UI 実装層へ一方向に依存させます。
-   利用先に応じて、TypeScript 関数による直接変換や Style Dictionary 等によるビルド出力を
-   柔軟に選択できる構造を保ちます。
+   トークン定義層（`@devstone/design-system-tokens`）と共通コンパイル基盤
+   （`@devstone/design-system-compiler`）を特定の UI ライブラリから独立させ、
+   Chakra UI v3 や将来の別 UI ライブラリ（Mantine 等）ごとに Format のみを差し替えて
+   ビルド時に変換できる一方向の依存関係を保ちます。
 
 ---
 
 ## 📐 パッケージ構成と役割
 
-`packages/design-system/` 配下は、以下の 2 パッケージ構成で管理されています。
+`packages/design-system/` 配下は、以下の 3 パッケージ構成で管理されています。
 
-| ディレクトリ                    | パッケージ名                     | 役割・責務                                                                       |
-| :------------------------------ | :------------------------------- | :------------------------------------------------------------------------------- |
-| `packages/design-system/tokens` | `@devstone/design-system-tokens` | UI フレームワーク非依存の純粋なデザイントークンパッケージ                        |
-| `packages/design-system/react`  | `@devstone/design-system-react`  | Chakra UI v3 アダプター、Provider、UI コンポーネント、Storybook を提供する実装層 |
+| ディレクトリ                      | パッケージ名                       | 役割・責務                                                                     |
+| :-------------------------------- | :--------------------------------- | :----------------------------------------------------------------------------- |
+| `packages/design-system/tokens`   | `@devstone/design-system-tokens`   | UI フレームワーク・ビルドツール非依存の純粋なデザイントークン SSoT パッケージ  |
+| `packages/design-system/compiler` | `@devstone/design-system-compiler` | Style Dictionary v5 ベースの UI ライブラリ非依存な共通トークンコンパイル基盤   |
+| `packages/design-system/react`    | `@devstone/design-system-react`    | Chakra UI v3 向け Format・生成システム、Provider、UI コンポーネント、Storybook |
 
 ### `@devstone/design-system-tokens` (`packages/design-system/tokens`)
 
-- UI フレームワーク非依存の純粋なデザイントークンパッケージ。
+- UI フレームワーク・ビルドツール非依存の純粋なデザイントークンパッケージ。
 - `@terrazzo/token-types` をベースに、以下の型安全機構を提供：
   - 末端トークンへの `$type` 明記ルール
   - `$type` 別のエイリアスパス自動補完（Template Literal Types）
@@ -42,12 +45,20 @@ W3C DTCG（Design Tokens Community Group）仕様と Chakra UI v3 をベース�
 - Primitive トークンと、Light / Dark それぞれの純粋な DTCG テーマツリー
   （Semantic トークン）を定義。
 
+### `@devstone/design-system-compiler` (`packages/design-system/compiler`)
+
+- Style Dictionary v5 を内包し、UI ライブラリ固有知識を持たない共通ビルド・フォーマット基盤を提供。
+- DTCG 2025.10 トークン（OKLCH・`dimension`・`duration`・`fontFamily`・`cubicBezier`）を
+  CSS 互換値へ変換する共通 Transform Group（`devstone/css`）と、Primitive / Theme 衝突を
+  防ぐ統合辞書・パス解析ヘルパーを提供。
+- 呼び出し側の各 UI パッケージから任意の `formats` / `transforms` / `platforms` を差し込める。
+
 ### `@devstone/design-system-react` (`packages/design-system/react`)
 
-- `@devstone/design-system-tokens` の DTCG トークン・テーマを、純粋な TypeScript 関数で
-  Chakra UI v3 の `createSystem` 形式（`tokens` / `semanticTokens`）へ変換する
-  アダプターを提供。
-- 変換されたシステム設定を適用する Provider、UI コンポーネント、および Storybook を提供。
+- ビルド時に `@devstone/design-system-compiler` へ Chakra UI v3 向けカスタム Format
+  （`chakra/typescript`）を渡し、Primitive（`primitive.*`）とモード対応 Semantic トークンを
+  `src/system/generated/chakra-tokens.ts` として生成（ランタイムバンドルには Style Dictionary を含めない）。
+- 生成されたトークンを適用する Chakra `SystemContext`・Provider、UI コンポーネント、および Storybook を提供。
 
 ---
 
@@ -56,10 +67,13 @@ W3C DTCG（Design Tokens Community Group）仕様と Chakra UI v3 をベース�
 ```mermaid
 graph TD
     tokens["@devstone/design-system-tokens (packages/design-system/tokens)"]
+    compiler["@devstone/design-system-compiler (packages/design-system/compiler)"]
     react["@devstone/design-system-react (packages/design-system/react)"]
     apps["Applications (apps/*)"]
 
-    react -->|DTCG トークン・テーマを参照| tokens
+    compiler -->|DTCG トークン・型を参照| tokens
+    react -->|ビルド時に変換基盤を利用（devDependencies）| compiler
+    react -->|テーマ型・定義を参照| tokens
     apps -->|Provider・UI コンポーネントを利用| react
 ```
 
@@ -79,18 +93,23 @@ graph TD
         primitives -->|$type 別エイリアス参照| themes
     end
 
+    subgraph compiler_pkg["@devstone/design-system-compiler (Style Dictionary v5)"]
+        dictionary["統合辞書構築・DTCG 値変換 (devstone/css)"]
+    end
+
     subgraph react_pkg["@devstone/design-system-react"]
-        adapter["変換アダプター (純粋な TS 関数)"]
+        format["Chakra カスタム Format (ビルド時生成)"]
         system["Chakra UI v3 createSystem (tokens / semanticTokens)"]
         ui["Provider / UI コンポーネント / Storybook"]
 
-        adapter -->|変換| system
+        format -->|chakra-tokens.ts 生成| system
         system --> ui
     end
 
     apps["apps/* (各アプリケーション)"]
 
-    primitives -->|DTCG トークンを入力| adapter
-    themes -->|DTCG テーマを入力| adapter
+    primitives -->|DTCG トークンを入力| dictionary
+    themes -->|DTCG テーマを入力| dictionary
+    dictionary -->|変換済み辞書・参照情報| format
     ui --> apps
 ```
