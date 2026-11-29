@@ -1,0 +1,150 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Default 1`] = `
+<div>
+  <div
+    class="chakra-theme light css-q2y3yl"
+    style="color-scheme: light;"
+  >
+    <div
+      class="css-6wutju"
+      data-theme-mode="light"
+      data-theme-name="quartz"
+    >
+      <div
+        style="box-sizing: border-box; min-height: 100vh; padding: 16px;"
+      >
+        <button
+          class="ds-button css-1ns9mho"
+          type="button"
+        >
+          保存する
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Disabled 1`] = `
+<div>
+  <div
+    class="chakra-theme light css-q2y3yl"
+    style="color-scheme: light;"
+  >
+    <div
+      class="css-6wutju"
+      data-theme-mode="light"
+      data-theme-name="quartz"
+    >
+      <div
+        style="box-sizing: border-box; min-height: 100vh; padding: 16px;"
+      >
+        <button
+          class="ds-button css-1ns9mho"
+          disabled=""
+          type="button"
+        >
+          無効ボタン
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Sizes 1`] = `
+<div>
+  <div
+    class="chakra-theme light css-q2y3yl"
+    style="color-scheme: light;"
+  >
+    <div
+      class="css-6wutju"
+      data-theme-mode="light"
+      data-theme-name="quartz"
+    >
+      <div
+        style="box-sizing: border-box; min-height: 100vh; padding: 16px;"
+      >
+        <div
+          style="display: flex; align-items: center; gap: 8px;"
+        >
+          <button
+            class="ds-button css-2n49hl"
+            type="button"
+          >
+            Small
+          </button>
+          <button
+            class="ds-button css-1ns9mho"
+            type="button"
+          >
+            Medium
+          </button>
+          <button
+            class="ds-button css-1pflp3h"
+            type="button"
+          >
+            Large
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Variants 1`] = `
+<div>
+  <div
+    class="chakra-theme light css-q2y3yl"
+    style="color-scheme: light;"
+  >
+    <div
+      class="css-6wutju"
+      data-theme-mode="light"
+      data-theme-name="quartz"
+    >
+      <div
+        style="box-sizing: border-box; min-height: 100vh; padding: 16px;"
+      >
+        <div
+          style="display: flex; gap: 8px; flex-wrap: wrap;"
+        >
+          <button
+            class="ds-button css-1ns9mho"
+            type="submit"
+          >
+            Solid
+          </button>
+          <button
+            class="ds-button css-ywof14"
+            type="button"
+          >
+            Subtle
+          </button>
+          <button
+            class="ds-button css-1jklvd4"
+            type="button"
+          >
+            Outline
+          </button>
+          <button
+            class="ds-button css-mbllx3"
+            type="button"
+          >
+            Ghost
+          </button>
+          <button
+            class="ds-button css-n507sc"
+            type="button"
+          >
+            Danger
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;

@@ -1,0 +1,11 @@
+{
+  "extends": "@devstone/configs-typescript/base.json",
+  "compilerOptions": {
+    "target": "esnext",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "lib": ["esnext", "dom", "dom.iterable"],
+    "types": ["node"]
+  }
+}

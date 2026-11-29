@@ -1,0 +1,75 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Default 1`] = `
+<div>
+  <div
+    class="chakra-theme light css-q2y3yl"
+    style="color-scheme: light;"
+  >
+    <div
+      class="css-6wutju"
+      data-theme-mode="light"
+      data-theme-name="quartz"
+    >
+      <div
+        style="box-sizing: border-box; min-height: 100vh; padding: 16px;"
+      >
+        <p
+          class="ds-text css-1n2rmct"
+        >
+          構造を際立たせる標準テキストです。
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Elements And Typography 1`] = `
+<div>
+  <div
+    class="chakra-theme light css-q2y3yl"
+    style="color-scheme: light;"
+  >
+    <div
+      class="css-6wutju"
+      data-theme-mode="light"
+      data-theme-name="quartz"
+    >
+      <div
+        style="box-sizing: border-box; min-height: 100vh; padding: 16px;"
+      >
+        <div
+          style="display: flex; flex-direction: column; gap: 8px;"
+        >
+          <h1
+            class="ds-text css-1ff6k7m"
+          >
+            見出し H1
+          </h1>
+          <h2
+            class="ds-text css-1bt7j6l"
+          >
+            見出し H2
+          </h2>
+          <span
+            class="ds-text css-ppu9og"
+          >
+            補助テキスト
+          </span>
+          <code
+            class="ds-text css-1h2op2k"
+          >
+            const token = "color.fg.default";
+          </code>
+          <div
+            class="ds-text css-1ixh01g"
+          >
+            エラーメッセージ
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;
