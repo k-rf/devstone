@@ -165,3 +165,9 @@ apps/notion-toggl-bridge/scripts/mapper.json
 
 # Antigravity CLI
 .antigravitycli/
+
+# Design System generated tokens
+packages/design-system/react/src/system/generated/
+
+# Storybook
+storybook-static/
