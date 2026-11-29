@@ -1,0 +1,183 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Amber Dark 1`] = `
+<div>
+  <div
+    class="chakra-theme dark css-q2y3yl"
+    style="color-scheme: dark;"
+  >
+    <div
+      class="css-6wutju"
+      data-theme-mode="dark"
+      data-theme-name="amber"
+    >
+      <div
+        class="ds-card__root css-ziahcu"
+      >
+        <div
+          class="ds-card__header css-kyd0r0"
+        >
+          <h2
+            class="ds-text css-yy4k0"
+          >
+            Amber Dark テーマ
+          </h2>
+        </div>
+        <div
+          class="ds-card__body css-frihw8"
+        >
+          <p
+            class="ds-text css-1n2rmct"
+          >
+            Amber テーマの Dark モード表示です。
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Amber Light 1`] = `
+<div>
+  <div
+    class="chakra-theme light css-q2y3yl"
+    style="color-scheme: light;"
+  >
+    <div
+      class="css-6wutju"
+      data-theme-mode="light"
+      data-theme-name="amber"
+    >
+      <div
+        class="ds-card__root css-ziahcu"
+      >
+        <div
+          class="ds-card__header css-kyd0r0"
+        >
+          <h2
+            class="ds-text css-yy4k0"
+          >
+            Amber Light テーマ
+          </h2>
+        </div>
+        <div
+          class="ds-card__body css-frihw8"
+        >
+          <p
+            class="ds-text css-1n2rmct"
+          >
+            Amber テーマでは角丸スケールがより柔らかく大きくなります。
+          </p>
+        </div>
+        <div
+          class="ds-card__footer css-1uzg5b4"
+        >
+          <button
+            class="ds-button css-1ns9mho"
+            type="button"
+          >
+            Amber ボタン
+          </button>
+          <span
+            class="ds-badge css-7t2qzb"
+          >
+            Amber
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Default 1`] = `
+<div>
+  <div
+    class="chakra-theme light css-q2y3yl"
+    style="color-scheme: light;"
+  >
+    <div
+      class="css-6wutju"
+      data-theme-mode="light"
+      data-theme-name="quartz"
+    >
+      <div
+        class="ds-card__root css-ziahcu"
+      >
+        <div
+          class="ds-card__header css-kyd0r0"
+        >
+          <h2
+            class="ds-text css-yy4k0"
+          >
+            Quartz Light テーマ
+          </h2>
+        </div>
+        <div
+          class="ds-card__body css-frihw8"
+        >
+          <p
+            class="ds-text css-1n2rmct"
+          >
+            デフォルトの Quartz / Light モード表示です。
+          </p>
+        </div>
+        <div
+          class="ds-card__footer css-1uzg5b4"
+        >
+          <button
+            class="ds-button css-1ns9mho"
+            type="button"
+          >
+            確定
+          </button>
+          <span
+            class="ds-badge css-7t2qzb"
+          >
+            Quartz
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Quartz Dark 1`] = `
+<div>
+  <div
+    class="chakra-theme dark css-q2y3yl"
+    style="color-scheme: dark;"
+  >
+    <div
+      class="css-6wutju"
+      data-theme-mode="dark"
+      data-theme-name="quartz"
+    >
+      <div
+        class="ds-card__root css-ziahcu"
+      >
+        <div
+          class="ds-card__header css-kyd0r0"
+        >
+          <h2
+            class="ds-text css-yy4k0"
+          >
+            Quartz Dark テーマ
+          </h2>
+        </div>
+        <div
+          class="ds-card__body css-frihw8"
+        >
+          <p
+            class="ds-text css-1n2rmct"
+          >
+            Dark モードの背景色と前景色に切り替わります。
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;

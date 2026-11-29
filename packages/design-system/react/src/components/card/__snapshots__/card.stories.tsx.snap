@@ -1,0 +1,112 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Default 1`] = `
+<div>
+  <div
+    class="chakra-theme light css-q2y3yl"
+    style="color-scheme: light;"
+  >
+    <div
+      class="css-6wutju"
+      data-theme-mode="light"
+      data-theme-name="quartz"
+    >
+      <div
+        style="box-sizing: border-box; min-height: 100vh; padding: 16px;"
+      >
+        <div
+          class="ds-card__root css-ziahcu"
+          data-testid="card-default"
+        >
+          <div
+            class="ds-card__header css-kyd0r0"
+          >
+            <h3
+              class="ds-text css-yy4k0"
+            >
+              タスク詳細
+            </h3>
+          </div>
+          <div
+            class="ds-card__body css-frihw8"
+          >
+            <p
+              class="ds-text css-wx0s78"
+            >
+              余白のリズムと境界線だけで構造を際立たせるカードです。
+            </p>
+          </div>
+          <div
+            class="ds-card__footer css-1uzg5b4"
+          >
+            <span
+              class="ds-badge css-1qzodq8"
+            >
+              進行中
+            </span>
+            <button
+              class="ds-button css-2n49hl"
+              type="button"
+            >
+              開く
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Subtle Small 1`] = `
+<div>
+  <div
+    class="chakra-theme light css-q2y3yl"
+    style="color-scheme: light;"
+  >
+    <div
+      class="css-6wutju"
+      data-theme-mode="light"
+      data-theme-name="quartz"
+    >
+      <div
+        style="box-sizing: border-box; min-height: 100vh; padding: 16px;"
+      >
+        <div
+          class="ds-card__root css-1hy11mh"
+          data-testid="card-subtle"
+        >
+          <div
+            class="ds-card__header css-mjeuwe"
+          >
+            <h4
+              class="ds-text css-3ba54g"
+            >
+              コンパクトカード
+            </h4>
+          </div>
+          <div
+            class="ds-card__body css-s64l2v"
+          >
+            <p
+              class="ds-text css-5x4qua"
+            >
+              subtle バリアントかつ sm サイズの表示です。
+            </p>
+          </div>
+          <div
+            class="ds-card__footer css-1jjrt6s"
+          >
+            <button
+              class="ds-button css-11hvmcl"
+              type="button"
+            >
+              閉じる
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;

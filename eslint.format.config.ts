@@ -12,6 +12,8 @@ const config = defineConfig(
       "**/.pnpm-store/",
       "**/.moon/",
       "**/.wrangler/",
+      "**/storybook-static/",
+      "packages/design-system/react/src/system/generated/",
     ],
   },
   minimal,

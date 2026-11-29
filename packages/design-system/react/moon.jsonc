@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../.moon/cache/schemas/project.json",
+
+  "id": "design-system-react",
+  "layer": "library",
+  "language": "typescript",
+  "toolchains": { "default": "node" },
+  "tags": ["testable"],
+
+  "project": {
+    "title": "design-system/react",
+    "description": "Chakra UI v3 ベースのテーマ統合、Provider、および UI コンポーネントを提供するパッケージです。"
+  },
+
+  "tasks": {
+    "compile-tokens": {
+      "description": "Style Dictionary で Chakra UI v3 向けトークン定義を生成します。",
+      "command": "bun run scripts/build-tokens.ts",
+      "deps": [{ "target": "^:build", "cacheStrategy": "hash" }],
+      "inputs": ["scripts/build-tokens.ts", "scripts/chakra-tokens-format.ts", "package.json"],
+      "outputs": ["src/system/generated/**"]
+    },
+    "build": {
+      "command": "pnpm run build",
+      "deps": ["^:build", "compile-tokens"]
+    },
+    "typecheck": {
+      "command": "pnpm run typecheck",
+      "deps": ["compile-tokens"]
+    },
+    "lint": {
+      "command": "pnpm run lint",
+      "deps": ["^:build", "compile-tokens"]
+    },
+    "test": {
+      "command": "pnpm run test",
+      "deps": ["compile-tokens"],
+      "outputs": ["coverage/**"]
+    }
+  }
+}

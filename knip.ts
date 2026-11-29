@@ -24,6 +24,15 @@ const config: KnipConfig = {
       entry: ["src/**/*.spec-d.ts"],
       project: ["src/**/*.ts"],
     },
+    "packages/design-system/react": {
+      entry: [
+        "src/**/*.spec-d.ts",
+        "src/**/*.stories.tsx",
+        ".storybook/*.{ts,tsx}",
+        "scripts/build-tokens.ts",
+      ],
+      project: ["src/**/*.{ts,tsx}", ".storybook/**/*.{ts,tsx}", "scripts/**/*.ts"],
+    },
     "packages/design-system/*": {
       entry: ["src/**/*.spec-d.ts"],
       project: ["src/**/*.ts"],

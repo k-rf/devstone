@@ -11,6 +11,7 @@
     "**/.git",
     "**/pnpm-lock.yaml",
     "**/package-lock.json",
+    "**/*.snap",
     "skills-lock.json",
     "automations/tasker/.agents/skills/tasker/references/*.md"
   ],

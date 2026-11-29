@@ -1,0 +1,38 @@
+{
+  "name": "@devstone/design-system-compiler",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Style Dictionary v5 ベースの共通デザイントークンコンパイル基盤を提供するパッケージです。",
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "dev": "./src/index.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "clean": "rimraf dist",
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.check.json",
+    "lint": "eslint --fix --max-warnings 0",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@devstone/design-system-tokens": "workspace:*",
+    "@devstone/libs-util": "workspace:*",
+    "style-dictionary": "5.8.0"
+  },
+  "devDependencies": {
+    "@devstone/configs-eslint": "workspace:*",
+    "@devstone/configs-typescript": "workspace:*",
+    "@devstone/configs-vitest": "workspace:*",
+    "@types/node": "25.9.1",
+    "eslint": "10.2.1",
+    "typescript": "7.0.2",
+    "vitest": "4.1.5"
+  }
+}

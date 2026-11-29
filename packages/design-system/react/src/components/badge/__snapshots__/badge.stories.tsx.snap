@@ -1,0 +1,80 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Default 1`] = `
+<div>
+  <div
+    class="chakra-theme light css-q2y3yl"
+    style="color-scheme: light;"
+  >
+    <div
+      class="css-6wutju"
+      data-theme-mode="light"
+      data-theme-name="quartz"
+    >
+      <div
+        style="box-sizing: border-box; min-height: 100vh; padding: 16px;"
+      >
+        <span
+          class="ds-badge css-1h0nlcn"
+        >
+          準備完了
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Tones And Variants 1`] = `
+<div>
+  <div
+    class="chakra-theme light css-q2y3yl"
+    style="color-scheme: light;"
+  >
+    <div
+      class="css-6wutju"
+      data-theme-mode="light"
+      data-theme-name="quartz"
+    >
+      <div
+        style="box-sizing: border-box; min-height: 100vh; padding: 16px;"
+      >
+        <div
+          style="display: flex; flex-wrap: wrap; gap: 8px;"
+        >
+          <span
+            class="ds-badge css-1h0nlcn"
+          >
+            Neutral Subtle
+          </span>
+          <span
+            class="ds-badge css-1rti7gx"
+          >
+            Accent Solid
+          </span>
+          <span
+            class="ds-badge css-1pye0eo"
+          >
+            Info Outline
+          </span>
+          <span
+            class="ds-badge css-invshz"
+          >
+            Success Subtle
+          </span>
+          <span
+            class="ds-badge css-105sl1z"
+          >
+            Warning Solid
+          </span>
+          <span
+            class="ds-badge css-1xjxop7"
+          >
+            Danger Outline
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;
