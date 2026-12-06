@@ -3,24 +3,20 @@
 exports[`Default 1`] = `
 <div>
   <div
-    class="chakra-theme light css-q2y3yl"
-    style="color-scheme: light;"
+    class="provider_providerRoot__1xkzv7r0"
+    data-theme-mode="light"
+    data-theme-name="quartz"
   >
     <div
-      class="css-6wutju"
-      data-theme-mode="light"
-      data-theme-name="quartz"
+      style="box-sizing: border-box; min-height: 100vh; padding: 16px;"
     >
-      <div
-        style="box-sizing: border-box; min-height: 100vh; padding: 16px;"
+      <button
+        class="button_buttonRecipe__uhmd470 button_buttonRecipe_variant_solid__uhmd471 button_buttonRecipe_size_md__uhmd477"
+        tabindex="0"
+        type="button"
       >
-        <button
-          class="ds-button css-1ns9mho"
-          type="button"
-        >
-          保存する
-        </button>
-      </div>
+        保存する
+      </button>
     </div>
   </div>
 </div>
@@ -29,25 +25,22 @@ exports[`Default 1`] = `
 exports[`Disabled 1`] = `
 <div>
   <div
-    class="chakra-theme light css-q2y3yl"
-    style="color-scheme: light;"
+    class="provider_providerRoot__1xkzv7r0"
+    data-theme-mode="light"
+    data-theme-name="quartz"
   >
     <div
-      class="css-6wutju"
-      data-theme-mode="light"
-      data-theme-name="quartz"
+      style="box-sizing: border-box; min-height: 100vh; padding: 16px;"
     >
-      <div
-        style="box-sizing: border-box; min-height: 100vh; padding: 16px;"
+      <button
+        class="button_buttonRecipe__uhmd470 button_buttonRecipe_variant_solid__uhmd471 button_buttonRecipe_size_md__uhmd477"
+        data-disabled=""
+        disabled=""
+        tabindex="0"
+        type="button"
       >
-        <button
-          class="ds-button css-1ns9mho"
-          disabled=""
-          type="button"
-        >
-          無効ボタン
-        </button>
-      </div>
+        無効ボタン
+      </button>
     </div>
   </div>
 </div>
@@ -56,39 +49,37 @@ exports[`Disabled 1`] = `
 exports[`Sizes 1`] = `
 <div>
   <div
-    class="chakra-theme light css-q2y3yl"
-    style="color-scheme: light;"
+    class="provider_providerRoot__1xkzv7r0"
+    data-theme-mode="light"
+    data-theme-name="quartz"
   >
     <div
-      class="css-6wutju"
-      data-theme-mode="light"
-      data-theme-name="quartz"
+      style="box-sizing: border-box; min-height: 100vh; padding: 16px;"
     >
       <div
-        style="box-sizing: border-box; min-height: 100vh; padding: 16px;"
+        style="display: flex; align-items: center; gap: 8px;"
       >
-        <div
-          style="display: flex; align-items: center; gap: 8px;"
+        <button
+          class="button_buttonRecipe__uhmd470 button_buttonRecipe_variant_solid__uhmd471 button_buttonRecipe_size_sm__uhmd476"
+          tabindex="0"
+          type="button"
         >
-          <button
-            class="ds-button css-2n49hl"
-            type="button"
-          >
-            Small
-          </button>
-          <button
-            class="ds-button css-1ns9mho"
-            type="button"
-          >
-            Medium
-          </button>
-          <button
-            class="ds-button css-1pflp3h"
-            type="button"
-          >
-            Large
-          </button>
-        </div>
+          Small
+        </button>
+        <button
+          class="button_buttonRecipe__uhmd470 button_buttonRecipe_variant_solid__uhmd471 button_buttonRecipe_size_md__uhmd477"
+          tabindex="0"
+          type="button"
+        >
+          Medium
+        </button>
+        <button
+          class="button_buttonRecipe__uhmd470 button_buttonRecipe_variant_solid__uhmd471 button_buttonRecipe_size_lg__uhmd478"
+          tabindex="0"
+          type="button"
+        >
+          Large
+        </button>
       </div>
     </div>
   </div>
@@ -98,51 +89,51 @@ exports[`Sizes 1`] = `
 exports[`Variants 1`] = `
 <div>
   <div
-    class="chakra-theme light css-q2y3yl"
-    style="color-scheme: light;"
+    class="provider_providerRoot__1xkzv7r0"
+    data-theme-mode="light"
+    data-theme-name="quartz"
   >
     <div
-      class="css-6wutju"
-      data-theme-mode="light"
-      data-theme-name="quartz"
+      style="box-sizing: border-box; min-height: 100vh; padding: 16px;"
     >
       <div
-        style="box-sizing: border-box; min-height: 100vh; padding: 16px;"
+        style="display: flex; gap: 8px; flex-wrap: wrap;"
       >
-        <div
-          style="display: flex; gap: 8px; flex-wrap: wrap;"
+        <button
+          class="button_buttonRecipe__uhmd470 button_buttonRecipe_variant_solid__uhmd471 button_buttonRecipe_size_md__uhmd477"
+          tabindex="0"
+          type="submit"
         >
-          <button
-            class="ds-button css-1ns9mho"
-            type="submit"
-          >
-            Solid
-          </button>
-          <button
-            class="ds-button css-ywof14"
-            type="button"
-          >
-            Subtle
-          </button>
-          <button
-            class="ds-button css-1jklvd4"
-            type="button"
-          >
-            Outline
-          </button>
-          <button
-            class="ds-button css-mbllx3"
-            type="button"
-          >
-            Ghost
-          </button>
-          <button
-            class="ds-button css-n507sc"
-            type="button"
-          >
-            Danger
-          </button>
-        </div>
+          Solid
+        </button>
+        <button
+          class="button_buttonRecipe__uhmd470 button_buttonRecipe_variant_subtle__uhmd472 button_buttonRecipe_size_md__uhmd477"
+          tabindex="0"
+          type="button"
+        >
+          Subtle
+        </button>
+        <button
+          class="button_buttonRecipe__uhmd470 button_buttonRecipe_variant_outline__uhmd473 button_buttonRecipe_size_md__uhmd477"
+          tabindex="0"
+          type="button"
+        >
+          Outline
+        </button>
+        <button
+          class="button_buttonRecipe__uhmd470 button_buttonRecipe_variant_ghost__uhmd474 button_buttonRecipe_size_md__uhmd477"
+          tabindex="0"
+          type="button"
+        >
+          Ghost
+        </button>
+        <button
+          class="button_buttonRecipe__uhmd470 button_buttonRecipe_variant_danger__uhmd475 button_buttonRecipe_size_md__uhmd477"
+          tabindex="0"
+          type="button"
+        >
+          Danger
+        </button>
       </div>
     </div>
   </div>

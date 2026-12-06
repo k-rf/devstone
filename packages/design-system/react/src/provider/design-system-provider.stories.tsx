@@ -1,4 +1,5 @@
 import { type Meta, type StoryObj } from "@storybook/react-vite";
+import { expect, within } from "storybook/test";
 
 import { Badge } from "../components/badge/index.js";
 import { Button } from "../components/button/index.js";
@@ -6,6 +7,17 @@ import { Card } from "../components/card/index.js";
 import { Text } from "../components/text/index.js";
 
 import { DesignSystemProvider } from "./design-system-provider.js";
+import { useDesignSystemTheme } from "./use-design-system-theme.js";
+
+const ThemeContextObserver = () => {
+  const { theme, mode } = useDesignSystemTheme();
+
+  return (
+    <Text data-testid="theme-context-value" size="sm" tone="muted">
+      {`${theme} / ${mode}`}
+    </Text>
+  );
+};
 
 const meta = {
   component: DesignSystemProvider,
@@ -98,5 +110,29 @@ export const AmberDark = {
         </Card.Body>
       </Card.Root>
     ),
+  },
+} satisfies Story;
+
+export const ThemeContext = {
+  args: {
+    theme: "amber",
+    mode: "dark",
+    children: (
+      <Card.Root>
+        <Card.Header>
+          <Text as="h2" family="heading" size="lg" weight="semibold">
+            Theme Context 参照
+          </Text>
+        </Card.Header>
+        <Card.Body>
+          <ThemeContextObserver />
+        </Card.Body>
+      </Card.Root>
+    ),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(canvas.getByTestId("theme-context-value")).toHaveTextContent("amber / dark");
   },
 } satisfies Story;

@@ -1,8 +1,10 @@
+import "../src/theme/theme.css.js";
+
 import { type ThemeMode } from "@devstone/design-system-tokens";
 import { type Preview } from "@storybook/react-vite";
 
 import { DesignSystemProvider } from "../src/provider/index.js";
-import { type DesignSystemThemeName } from "../src/system/index.js";
+import { type DesignSystemThemeName } from "../src/theme/index.js";
 
 const resolveThemeName = (value: unknown): DesignSystemThemeName =>
   value === "amber" ? "amber" : "quartz";

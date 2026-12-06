@@ -9,16 +9,20 @@
 
   "project": {
     "title": "design-system/react",
-    "description": "Chakra UI v3 ベースのテーマ統合、Provider、および UI コンポーネントを提供するパッケージです。"
+    "description": "Base UI と Vanilla Extract ベースのテーマ統合、Provider、および UI コンポーネントを提供するパッケージです。"
   },
 
   "tasks": {
     "compile-tokens": {
-      "description": "Style Dictionary で Chakra UI v3 向けトークン定義を生成します。",
+      "description": "Style Dictionary で Vanilla Extract 向けトークン定義を生成します。",
       "command": "bun run scripts/build-tokens.ts",
       "deps": [{ "target": "^:build", "cacheStrategy": "hash" }],
-      "inputs": ["scripts/build-tokens.ts", "scripts/chakra-tokens-format.ts", "package.json"],
-      "outputs": ["src/system/generated/**"]
+      "inputs": [
+        "scripts/build-tokens.ts",
+        "scripts/vanilla-extract-tokens-format.ts",
+        "package.json"
+      ],
+      "outputs": ["src/theme/generated/**"]
     },
     "build": {
       "command": "pnpm run build",

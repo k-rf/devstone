@@ -1,17 +1,20 @@
-import { ChakraProvider, Theme, chakra } from "@chakra-ui/react";
-import { type ThemeMode } from "@devstone/design-system-tokens";
-import { type ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 
-import { designSystems, type DesignSystemThemeName } from "../system/index.js";
+import {
+  DesignSystemThemeContext,
+  defaultDesignSystemThemeValue,
+  type DesignSystemThemeValue,
+} from "./design-system-theme-context.js";
+import { providerRoot } from "./provider.css.js";
 
 /**
  * `DesignSystemProvider` コンポーネントのプロパティです。
  */
-export type DesignSystemProviderProps = Readonly<{
-  readonly theme?: DesignSystemThemeName;
-  readonly mode?: ThemeMode;
-  readonly children: ReactNode;
-}>;
+export type DesignSystemProviderProps = Readonly<
+  Partial<DesignSystemThemeValue> & {
+    readonly children: ReactNode;
+  }
+>;
 
 /**
  * デザインシステムのテーマとカラーモード（Light / Dark）を配下のコンポーネントツリーへ適用する Provider です。
@@ -19,23 +22,21 @@ export type DesignSystemProviderProps = Readonly<{
  * @returns テーマおよびカラーモードが適用されたコンテナ要素
  */
 export const DesignSystemProvider = (props: DesignSystemProviderProps) => {
-  const { theme = "quartz", mode = "light", children } = props;
+  const {
+    theme = defaultDesignSystemThemeValue.theme,
+    mode = defaultDesignSystemThemeValue.mode,
+    children,
+  } = props;
+  const contextValue = useMemo<DesignSystemThemeValue>(
+    () => ({ theme: theme, mode: mode }),
+    [theme, mode],
+  );
 
   return (
-    <ChakraProvider value={designSystems[theme]}>
-      <Theme appearance={mode} color="inherit" hasBackground={false}>
-        <chakra.div
-          bg="bg.canvas"
-          color="fg.default"
-          data-theme-mode={mode}
-          data-theme-name={theme}
-          fontFamily="body"
-          fontSize="md"
-          lineHeight="normal"
-        >
-          {children}
-        </chakra.div>
-      </Theme>
-    </ChakraProvider>
+    <DesignSystemThemeContext value={contextValue}>
+      <div className={providerRoot} data-theme-mode={mode} data-theme-name={theme}>
+        {children}
+      </div>
+    </DesignSystemThemeContext>
   );
 };

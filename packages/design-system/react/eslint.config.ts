@@ -16,7 +16,7 @@ import {
 import { defineConfig } from "eslint/config";
 
 const config = defineConfig(
-  { ignores: ["dist/", "coverage/", "storybook-static/", "src/system/generated/"] },
+  { ignores: ["dist/", "coverage/", "storybook-static/", "src/theme/generated/"] },
   {
     languageOptions: {
       parserOptions: {

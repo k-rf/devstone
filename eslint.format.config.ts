@@ -13,7 +13,7 @@ const config = defineConfig(
       "**/.moon/",
       "**/.wrangler/",
       "**/storybook-static/",
-      "packages/design-system/react/src/system/generated/",
+      "packages/design-system/react/src/theme/generated/",
     ],
   },
   minimal,

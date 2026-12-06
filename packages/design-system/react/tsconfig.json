@@ -15,7 +15,7 @@
       "path": "../../configs/typescript"
     },
     {
-      "path": "../../libs/util"
+      "path": "../../configs/vitest"
     },
     {
       "path": "../compiler"

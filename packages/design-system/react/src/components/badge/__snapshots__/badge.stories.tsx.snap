@@ -3,23 +3,18 @@
 exports[`Default 1`] = `
 <div>
   <div
-    class="chakra-theme light css-q2y3yl"
-    style="color-scheme: light;"
+    class="provider_providerRoot__1xkzv7r0"
+    data-theme-mode="light"
+    data-theme-name="quartz"
   >
     <div
-      class="css-6wutju"
-      data-theme-mode="light"
-      data-theme-name="quartz"
+      style="box-sizing: border-box; min-height: 100vh; padding: 16px;"
     >
-      <div
-        style="box-sizing: border-box; min-height: 100vh; padding: 16px;"
+      <span
+        class="badge_badgeRecipe__1otev1p0 badge_badgeRecipe_tone_neutral__1otev1p1 badge_badgeRecipe_variant_subtle__1otev1p7 badge_badgeRecipe_size_sm__1otev1pa badge_badgeRecipe_compound_0__1otev1pc"
       >
-        <span
-          class="ds-badge css-1h0nlcn"
-        >
-          準備完了
-        </span>
-      </div>
+        準備完了
+      </span>
     </div>
   </div>
 </div>
@@ -28,51 +23,46 @@ exports[`Default 1`] = `
 exports[`Tones And Variants 1`] = `
 <div>
   <div
-    class="chakra-theme light css-q2y3yl"
-    style="color-scheme: light;"
+    class="provider_providerRoot__1xkzv7r0"
+    data-theme-mode="light"
+    data-theme-name="quartz"
   >
     <div
-      class="css-6wutju"
-      data-theme-mode="light"
-      data-theme-name="quartz"
+      style="box-sizing: border-box; min-height: 100vh; padding: 16px;"
     >
       <div
-        style="box-sizing: border-box; min-height: 100vh; padding: 16px;"
+        style="display: flex; flex-wrap: wrap; gap: 8px;"
       >
-        <div
-          style="display: flex; flex-wrap: wrap; gap: 8px;"
+        <span
+          class="badge_badgeRecipe__1otev1p0 badge_badgeRecipe_tone_neutral__1otev1p1 badge_badgeRecipe_variant_subtle__1otev1p7 badge_badgeRecipe_size_sm__1otev1pa badge_badgeRecipe_compound_0__1otev1pc"
         >
-          <span
-            class="ds-badge css-1h0nlcn"
-          >
-            Neutral Subtle
-          </span>
-          <span
-            class="ds-badge css-1rti7gx"
-          >
-            Accent Solid
-          </span>
-          <span
-            class="ds-badge css-1pye0eo"
-          >
-            Info Outline
-          </span>
-          <span
-            class="ds-badge css-invshz"
-          >
-            Success Subtle
-          </span>
-          <span
-            class="ds-badge css-105sl1z"
-          >
-            Warning Solid
-          </span>
-          <span
-            class="ds-badge css-1xjxop7"
-          >
-            Danger Outline
-          </span>
-        </div>
+          Neutral Subtle
+        </span>
+        <span
+          class="badge_badgeRecipe__1otev1p0 badge_badgeRecipe_tone_accent__1otev1p2 badge_badgeRecipe_variant_solid__1otev1p8 badge_badgeRecipe_size_md__1otev1pb badge_badgeRecipe_compound_4__1otev1pg"
+        >
+          Accent Solid
+        </span>
+        <span
+          class="badge_badgeRecipe__1otev1p0 badge_badgeRecipe_tone_info__1otev1p3 badge_badgeRecipe_variant_outline__1otev1p9 badge_badgeRecipe_size_sm__1otev1pa badge_badgeRecipe_compound_8__1otev1pk"
+        >
+          Info Outline
+        </span>
+        <span
+          class="badge_badgeRecipe__1otev1p0 badge_badgeRecipe_tone_success__1otev1p4 badge_badgeRecipe_variant_subtle__1otev1p7 badge_badgeRecipe_size_md__1otev1pb badge_badgeRecipe_compound_9__1otev1pl"
+        >
+          Success Subtle
+        </span>
+        <span
+          class="badge_badgeRecipe__1otev1p0 badge_badgeRecipe_tone_warning__1otev1p5 badge_badgeRecipe_variant_solid__1otev1p8 badge_badgeRecipe_size_sm__1otev1pa badge_badgeRecipe_compound_13__1otev1pp"
+        >
+          Warning Solid
+        </span>
+        <span
+          class="badge_badgeRecipe__1otev1p0 badge_badgeRecipe_tone_danger__1otev1p6 badge_badgeRecipe_variant_outline__1otev1p9 badge_badgeRecipe_size_md__1otev1pb badge_badgeRecipe_compound_17__1otev1pt"
+        >
+          Danger Outline
+        </span>
       </div>
     </div>
   </div>

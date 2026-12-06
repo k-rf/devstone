@@ -3,54 +3,50 @@
 exports[`Default 1`] = `
 <div>
   <div
-    class="chakra-theme light css-q2y3yl"
-    style="color-scheme: light;"
+    class="provider_providerRoot__1xkzv7r0"
+    data-theme-mode="light"
+    data-theme-name="quartz"
   >
     <div
-      class="css-6wutju"
-      data-theme-mode="light"
-      data-theme-name="quartz"
+      style="box-sizing: border-box; min-height: 100vh; padding: 16px;"
     >
       <div
-        style="box-sizing: border-box; min-height: 100vh; padding: 16px;"
+        class="card_cardRootRecipe__13tyb2n0 card_cardRootRecipe_variant_outline__13tyb2n1"
+        data-testid="card-default"
       >
         <div
-          class="ds-card__root css-ziahcu"
-          data-testid="card-default"
+          class="card_cardHeaderRecipe__13tyb2n3 card_cardHeaderRecipe_size_md__13tyb2n5"
         >
-          <div
-            class="ds-card__header css-kyd0r0"
+          <h3
+            class="text_textRecipe__31rhtg0 text_textRecipe_size_lg__31rhtg4 text_textRecipe_weight_semibold__31rhtgb text_textRecipe_tone_default__31rhtgd text_textRecipe_family_heading__31rhtgn"
           >
-            <h3
-              class="ds-text css-yy4k0"
-            >
-              タスク詳細
-            </h3>
-          </div>
-          <div
-            class="ds-card__body css-frihw8"
+            タスク詳細
+          </h3>
+        </div>
+        <div
+          class="card_cardBodyRecipe__13tyb2n6 card_cardBodyRecipe_size_md__13tyb2n8"
+        >
+          <p
+            class="text_textRecipe__31rhtg0 text_textRecipe_size_md__31rhtg3 text_textRecipe_weight_regular__31rhtg9 text_textRecipe_tone_muted__31rhtge text_textRecipe_family_body__31rhtgm"
           >
-            <p
-              class="ds-text css-wx0s78"
-            >
-              余白のリズムと境界線だけで構造を際立たせるカードです。
-            </p>
-          </div>
-          <div
-            class="ds-card__footer css-1uzg5b4"
+            余白のリズムと境界線だけで構造を際立たせるカードです。
+          </p>
+        </div>
+        <div
+          class="card_cardFooterRecipe__13tyb2n9 card_cardFooterRecipe_size_md__13tyb2nb"
+        >
+          <span
+            class="badge_badgeRecipe__1otev1p0 badge_badgeRecipe_tone_success__1otev1p4 badge_badgeRecipe_variant_subtle__1otev1p7 badge_badgeRecipe_size_sm__1otev1pa badge_badgeRecipe_compound_9__1otev1pl"
           >
-            <span
-              class="ds-badge css-1qzodq8"
-            >
-              進行中
-            </span>
-            <button
-              class="ds-button css-2n49hl"
-              type="button"
-            >
-              開く
-            </button>
-          </div>
+            進行中
+          </span>
+          <button
+            class="button_buttonRecipe__uhmd470 button_buttonRecipe_variant_solid__uhmd471 button_buttonRecipe_size_sm__uhmd476"
+            tabindex="0"
+            type="button"
+          >
+            開く
+          </button>
         </div>
       </div>
     </div>
@@ -61,49 +57,45 @@ exports[`Default 1`] = `
 exports[`Subtle Small 1`] = `
 <div>
   <div
-    class="chakra-theme light css-q2y3yl"
-    style="color-scheme: light;"
+    class="provider_providerRoot__1xkzv7r0"
+    data-theme-mode="light"
+    data-theme-name="quartz"
   >
     <div
-      class="css-6wutju"
-      data-theme-mode="light"
-      data-theme-name="quartz"
+      style="box-sizing: border-box; min-height: 100vh; padding: 16px;"
     >
       <div
-        style="box-sizing: border-box; min-height: 100vh; padding: 16px;"
+        class="card_cardRootRecipe__13tyb2n0 card_cardRootRecipe_variant_subtle__13tyb2n2"
+        data-testid="card-subtle"
       >
         <div
-          class="ds-card__root css-1hy11mh"
-          data-testid="card-subtle"
+          class="card_cardHeaderRecipe__13tyb2n3 card_cardHeaderRecipe_size_sm__13tyb2n4"
         >
-          <div
-            class="ds-card__header css-mjeuwe"
+          <h4
+            class="text_textRecipe__31rhtg0 text_textRecipe_size_md__31rhtg3 text_textRecipe_weight_medium__31rhtga text_textRecipe_tone_default__31rhtgd text_textRecipe_family_heading__31rhtgn"
           >
-            <h4
-              class="ds-text css-3ba54g"
-            >
-              コンパクトカード
-            </h4>
-          </div>
-          <div
-            class="ds-card__body css-s64l2v"
+            コンパクトカード
+          </h4>
+        </div>
+        <div
+          class="card_cardBodyRecipe__13tyb2n6 card_cardBodyRecipe_size_sm__13tyb2n7"
+        >
+          <p
+            class="text_textRecipe__31rhtg0 text_textRecipe_size_sm__31rhtg2 text_textRecipe_weight_regular__31rhtg9 text_textRecipe_tone_default__31rhtgd text_textRecipe_family_body__31rhtgm"
           >
-            <p
-              class="ds-text css-5x4qua"
-            >
-              subtle バリアントかつ sm サイズの表示です。
-            </p>
-          </div>
-          <div
-            class="ds-card__footer css-1jjrt6s"
+            subtle バリアントかつ sm サイズの表示です。
+          </p>
+        </div>
+        <div
+          class="card_cardFooterRecipe__13tyb2n9 card_cardFooterRecipe_size_sm__13tyb2na"
+        >
+          <button
+            class="button_buttonRecipe__uhmd470 button_buttonRecipe_variant_ghost__uhmd474 button_buttonRecipe_size_sm__uhmd476"
+            tabindex="0"
+            type="button"
           >
-            <button
-              class="ds-button css-11hvmcl"
-              type="button"
-            >
-              閉じる
-            </button>
-          </div>
+            閉じる
+          </button>
         </div>
       </div>
     </div>
