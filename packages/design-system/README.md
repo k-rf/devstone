@@ -2,8 +2,8 @@
 
 # Design System
 
-W3C DTCG（Design Tokens Community Group）仕様と Style Dictionary v5・Chakra UI v3 をベースにした、
-プロジェクト共通のデザインシステムです。
+W3C DTCG（Design Tokens Community Group）仕様と Style Dictionary v5、
+Base UI・Vanilla Extract をベースにした、プロジェクト共通のデザインシステムです。
 
 ## 💡 設計思想
 
@@ -19,8 +19,8 @@ W3C DTCG（Design Tokens Community Group）仕様と Style Dictionary v5・Chakr
    `ThemeContract` 型を提供し、不正な定義や不整合をコンパイル時に防ぎます。
 3. **関心の分離と一方向の依存関係**
    トークン定義層（`@devstone/design-system-tokens`）と共通コンパイル基盤
-   （`@devstone/design-system-compiler`）を特定の UI ライブラリから独立させ、
-   Chakra UI v3 や将来の別 UI ライブラリ（Mantine 等）ごとに Format のみを差し替えて
+   （`@devstone/design-system-compiler`）を特定の UI / スタイリング基盤から独立させ、
+   Vanilla Extract や将来の別 UI ライブラリ（Mantine 等）ごとに Format のみを差し替えて
    ビルド時に変換できる一方向の依存関係を保ちます。
 
 ---
@@ -29,11 +29,11 @@ W3C DTCG（Design Tokens Community Group）仕様と Style Dictionary v5・Chakr
 
 `packages/design-system/` 配下は、以下の 3 パッケージ構成で管理されています。
 
-| ディレクトリ                      | パッケージ名                       | 役割・責務                                                                     |
-| :-------------------------------- | :--------------------------------- | :----------------------------------------------------------------------------- |
-| `packages/design-system/tokens`   | `@devstone/design-system-tokens`   | UI フレームワーク・ビルドツール非依存の純粋なデザイントークン SSoT パッケージ  |
-| `packages/design-system/compiler` | `@devstone/design-system-compiler` | Style Dictionary v5 ベースの UI ライブラリ非依存な共通トークンコンパイル基盤   |
-| `packages/design-system/react`    | `@devstone/design-system-react`    | Chakra UI v3 向け Format・生成システム、Provider、UI コンポーネント、Storybook |
+| ディレクトリ                      | パッケージ名                       | 役割・責務                                                                                |
+| :-------------------------------- | :--------------------------------- | :---------------------------------------------------------------------------------------- |
+| `packages/design-system/tokens`   | `@devstone/design-system-tokens`   | UI フレームワーク・ビルドツール非依存の純粋なデザイントークン SSoT パッケージ             |
+| `packages/design-system/compiler` | `@devstone/design-system-compiler` | Style Dictionary v5 ベースの UI ライブラリ非依存な共通トークンコンパイル基盤              |
+| `packages/design-system/react`    | `@devstone/design-system-react`    | Base UI + Vanilla Extract 向け Format・テーマ契約、Provider、UI コンポーネント、Storybook |
 
 ### `@devstone/design-system-tokens` (`packages/design-system/tokens`)
 
@@ -55,10 +55,20 @@ W3C DTCG（Design Tokens Community Group）仕様と Style Dictionary v5・Chakr
 
 ### `@devstone/design-system-react` (`packages/design-system/react`)
 
-- ビルド時に `@devstone/design-system-compiler` へ Chakra UI v3 向けカスタム Format
-  （`chakra/typescript`）を渡し、Primitive（`primitive.*`）とモード対応 Semantic トークンを
-  `src/system/generated/chakra-tokens.ts` として生成（ランタイムバンドルには Style Dictionary を含めない）。
-- 生成されたトークンを適用する Chakra `SystemContext`・Provider、UI コンポーネント、および Storybook を提供。
+- ビルド時に `@devstone/design-system-compiler` へ Vanilla Extract 向けカスタム Format
+  （`vanilla-extract/typescript`、`scripts/vanilla-extract-tokens-format.ts`）を渡し、
+  Semantic トークンのみ（Primitive は除外）を `src/theme/generated/tokens.ts` として生成
+  （ランタイムバンドルには Style Dictionary を含めない）。
+- `src/theme/theme.css.ts` で `createThemeContract` による CSS 変数契約 `vars` を定義し、
+  `createGlobalTheme` で `[data-theme-name="..."][data-theme-mode="..."]` ごとの
+  グローバルテーマ（OKLCH 値）を登録。
+- インタラクティブなヘッドレスプリミティブに **Base UI（`@base-ui/react`）**、
+  ゼロランタイムかつ型安全なスタイリングに **Vanilla Extract**
+  （`@vanilla-extract/css` / `@vanilla-extract/recipes` / `@vanilla-extract/vite-plugin`）を採用。
+- `DesignSystemProvider` が `data-theme-name` / `data-theme-mode` 属性を適用しつつ、
+  React Context（`useDesignSystemTheme`）経由で `{ theme, mode }` を公開。
+- パッケージエクスポートとして JS / 型定義（`"."` → `./dist/index.js`, `./dist/index.d.ts`）と
+  静的 CSS（`"./styles.css"` → `./dist/index.css`）を提供し、Storybook で検証。
 
 ---
 
@@ -74,7 +84,7 @@ graph TD
     compiler -->|DTCG トークン・型を参照| tokens
     react -->|ビルド時に変換基盤を利用（devDependencies）| compiler
     react -->|テーマ型・定義を参照| tokens
-    apps -->|Provider・UI コンポーネントを利用| react
+    apps -->|Provider・UI コンポーネント・styles.css を利用| react
 ```
 
 ---
@@ -98,12 +108,12 @@ graph TD
     end
 
     subgraph react_pkg["@devstone/design-system-react"]
-        format["Chakra カスタム Format (ビルド時生成)"]
-        system["Chakra UI v3 createSystem (tokens / semanticTokens)"]
-        ui["Provider / UI コンポーネント / Storybook"]
+        format["Vanilla Extract カスタム Format (vanilla-extract/typescript)"]
+        theme["theme.css.ts (createThemeContract: vars / createGlobalTheme)"]
+        ui["Base UI + Vanilla Extract recipes / DesignSystemProvider / Storybook"]
 
-        format -->|chakra-tokens.ts 生成| system
-        system --> ui
+        format -->|src/theme/generated/tokens.ts 生成（Semantic のみ）| theme
+        theme -->|vars / 静的 CSS| ui
     end
 
     apps["apps/* (各アプリケーション)"]
@@ -111,5 +121,5 @@ graph TD
     primitives -->|DTCG トークンを入力| dictionary
     themes -->|DTCG テーマを入力| dictionary
     dictionary -->|変換済み辞書・参照情報| format
-    ui --> apps
+    ui -->|exports: . / ./styles.css| apps
 ```
