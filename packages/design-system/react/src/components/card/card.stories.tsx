@@ -1,4 +1,5 @@
 import { type Meta, type StoryObj } from "@storybook/react-vite";
+import { expect, within } from "storybook/test";
 
 import { Badge } from "../badge/index.js";
 import { Button } from "../button/index.js";
@@ -31,6 +32,17 @@ export const Default = {
       </Card.Footer>
     </Card.Root>
   ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const card = canvas.getByTestId("card-default");
+    const styles = getComputedStyle(card);
+
+    await expect(card).toBeInTheDocument();
+    await expect(styles.display).toBe("flex");
+    await expect(styles.flexDirection).toBe("column");
+    await expect(canvas.getByRole("heading", { name: "タスク詳細" })).toBeInTheDocument();
+    await expect(canvas.getByRole("button", { name: "開く" })).toBeInTheDocument();
+  },
 } satisfies Story;
 
 export const SubtleSmall = {
@@ -51,4 +63,15 @@ export const SubtleSmall = {
       </Card.Footer>
     </Card.Root>
   ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const card = canvas.getByTestId("card-subtle");
+    const styles = getComputedStyle(card);
+
+    await expect(card).toBeInTheDocument();
+    await expect(styles.display).toBe("flex");
+    await expect(styles.flexDirection).toBe("column");
+    await expect(canvas.getByRole("heading", { name: "コンパクトカード" })).toBeInTheDocument();
+    await expect(canvas.getByRole("button", { name: "閉じる" })).toBeInTheDocument();
+  },
 } satisfies Story;
