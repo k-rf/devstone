@@ -8,6 +8,7 @@ const config: KnipConfig = {
     ".": {
       entry: ["eslint.format.config.ts"],
     },
+    "apps/agent-analytics": {},
     "apps/easel": {
       entry: ["src/main.ts", "src/**/*.spec-d.ts"],
       project: ["src/**/*.ts"],
