@@ -1,0 +1,199 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Amber Dark 1`] = `
+<div>
+  <div
+    class="provider_providerRoot__1xkzv7r0"
+    data-theme-mode="dark"
+    data-theme-name="amber"
+  >
+    <div
+      class="card_cardRootRecipe__13tyb2n0 card_cardRootRecipe_variant_outline__13tyb2n1"
+    >
+      <div
+        class="card_cardHeaderRecipe__13tyb2n3 card_cardHeaderRecipe_size_md__13tyb2n5"
+      >
+        <h2
+          class="text_textRecipe__31rhtg0 text_textRecipe_size_lg__31rhtg4 text_textRecipe_weight_semibold__31rhtgb text_textRecipe_tone_default__31rhtgd text_textRecipe_family_heading__31rhtgn"
+        >
+          Amber Dark テーマ
+        </h2>
+      </div>
+      <div
+        class="card_cardBodyRecipe__13tyb2n6 card_cardBodyRecipe_size_md__13tyb2n8"
+      >
+        <p
+          class="text_textRecipe__31rhtg0 text_textRecipe_size_md__31rhtg3 text_textRecipe_weight_regular__31rhtg9 text_textRecipe_tone_default__31rhtgd text_textRecipe_family_body__31rhtgm"
+        >
+          Amber テーマの Dark モード表示です。
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Amber Light 1`] = `
+<div>
+  <div
+    class="provider_providerRoot__1xkzv7r0"
+    data-theme-mode="light"
+    data-theme-name="amber"
+  >
+    <div
+      class="card_cardRootRecipe__13tyb2n0 card_cardRootRecipe_variant_outline__13tyb2n1"
+    >
+      <div
+        class="card_cardHeaderRecipe__13tyb2n3 card_cardHeaderRecipe_size_md__13tyb2n5"
+      >
+        <h2
+          class="text_textRecipe__31rhtg0 text_textRecipe_size_lg__31rhtg4 text_textRecipe_weight_semibold__31rhtgb text_textRecipe_tone_default__31rhtgd text_textRecipe_family_heading__31rhtgn"
+        >
+          Amber Light テーマ
+        </h2>
+      </div>
+      <div
+        class="card_cardBodyRecipe__13tyb2n6 card_cardBodyRecipe_size_md__13tyb2n8"
+      >
+        <p
+          class="text_textRecipe__31rhtg0 text_textRecipe_size_md__31rhtg3 text_textRecipe_weight_regular__31rhtg9 text_textRecipe_tone_default__31rhtgd text_textRecipe_family_body__31rhtgm"
+        >
+          Amber テーマでは角丸スケールがより柔らかく大きくなります。
+        </p>
+      </div>
+      <div
+        class="card_cardFooterRecipe__13tyb2n9 card_cardFooterRecipe_size_md__13tyb2nb"
+      >
+        <button
+          class="button_buttonRecipe__uhmd470 button_buttonRecipe_variant_solid__uhmd471 button_buttonRecipe_size_md__uhmd477"
+          tabindex="0"
+          type="button"
+        >
+          Amber ボタン
+        </button>
+        <span
+          class="badge_badgeRecipe__1otev1p0 badge_badgeRecipe_tone_accent__1otev1p2 badge_badgeRecipe_variant_subtle__1otev1p7 badge_badgeRecipe_size_sm__1otev1pa badge_badgeRecipe_compound_3__1otev1pf"
+        >
+          Amber
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Default 1`] = `
+<div>
+  <div
+    class="provider_providerRoot__1xkzv7r0"
+    data-theme-mode="light"
+    data-theme-name="quartz"
+  >
+    <div
+      class="card_cardRootRecipe__13tyb2n0 card_cardRootRecipe_variant_outline__13tyb2n1"
+    >
+      <div
+        class="card_cardHeaderRecipe__13tyb2n3 card_cardHeaderRecipe_size_md__13tyb2n5"
+      >
+        <h2
+          class="text_textRecipe__31rhtg0 text_textRecipe_size_lg__31rhtg4 text_textRecipe_weight_semibold__31rhtgb text_textRecipe_tone_default__31rhtgd text_textRecipe_family_heading__31rhtgn"
+        >
+          Quartz Light テーマ
+        </h2>
+      </div>
+      <div
+        class="card_cardBodyRecipe__13tyb2n6 card_cardBodyRecipe_size_md__13tyb2n8"
+      >
+        <p
+          class="text_textRecipe__31rhtg0 text_textRecipe_size_md__31rhtg3 text_textRecipe_weight_regular__31rhtg9 text_textRecipe_tone_default__31rhtgd text_textRecipe_family_body__31rhtgm"
+        >
+          デフォルトの Quartz / Light モード表示です。
+        </p>
+      </div>
+      <div
+        class="card_cardFooterRecipe__13tyb2n9 card_cardFooterRecipe_size_md__13tyb2nb"
+      >
+        <button
+          class="button_buttonRecipe__uhmd470 button_buttonRecipe_variant_solid__uhmd471 button_buttonRecipe_size_md__uhmd477"
+          tabindex="0"
+          type="button"
+        >
+          確定
+        </button>
+        <span
+          class="badge_badgeRecipe__1otev1p0 badge_badgeRecipe_tone_accent__1otev1p2 badge_badgeRecipe_variant_subtle__1otev1p7 badge_badgeRecipe_size_sm__1otev1pa badge_badgeRecipe_compound_3__1otev1pf"
+        >
+          Quartz
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Quartz Dark 1`] = `
+<div>
+  <div
+    class="provider_providerRoot__1xkzv7r0"
+    data-theme-mode="dark"
+    data-theme-name="quartz"
+  >
+    <div
+      class="card_cardRootRecipe__13tyb2n0 card_cardRootRecipe_variant_outline__13tyb2n1"
+    >
+      <div
+        class="card_cardHeaderRecipe__13tyb2n3 card_cardHeaderRecipe_size_md__13tyb2n5"
+      >
+        <h2
+          class="text_textRecipe__31rhtg0 text_textRecipe_size_lg__31rhtg4 text_textRecipe_weight_semibold__31rhtgb text_textRecipe_tone_default__31rhtgd text_textRecipe_family_heading__31rhtgn"
+        >
+          Quartz Dark テーマ
+        </h2>
+      </div>
+      <div
+        class="card_cardBodyRecipe__13tyb2n6 card_cardBodyRecipe_size_md__13tyb2n8"
+      >
+        <p
+          class="text_textRecipe__31rhtg0 text_textRecipe_size_md__31rhtg3 text_textRecipe_weight_regular__31rhtg9 text_textRecipe_tone_default__31rhtgd text_textRecipe_family_body__31rhtgm"
+        >
+          Dark モードの背景色と前景色に切り替わります。
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Theme Context 1`] = `
+<div>
+  <div
+    class="provider_providerRoot__1xkzv7r0"
+    data-theme-mode="dark"
+    data-theme-name="amber"
+  >
+    <div
+      class="card_cardRootRecipe__13tyb2n0 card_cardRootRecipe_variant_outline__13tyb2n1"
+    >
+      <div
+        class="card_cardHeaderRecipe__13tyb2n3 card_cardHeaderRecipe_size_md__13tyb2n5"
+      >
+        <h2
+          class="text_textRecipe__31rhtg0 text_textRecipe_size_lg__31rhtg4 text_textRecipe_weight_semibold__31rhtgb text_textRecipe_tone_default__31rhtgd text_textRecipe_family_heading__31rhtgn"
+        >
+          Theme Context 参照
+        </h2>
+      </div>
+      <div
+        class="card_cardBodyRecipe__13tyb2n6 card_cardBodyRecipe_size_md__13tyb2n8"
+      >
+        <p
+          class="text_textRecipe__31rhtg0 text_textRecipe_size_sm__31rhtg2 text_textRecipe_weight_regular__31rhtg9 text_textRecipe_tone_muted__31rhtge text_textRecipe_family_body__31rhtgm"
+          data-testid="theme-context-value"
+        >
+          amber / dark
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+`;

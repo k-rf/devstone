@@ -27,6 +27,12 @@
       "path": "./packages/configs/vitest"
     },
     {
+      "path": "./packages/design-system/compiler"
+    },
+    {
+      "path": "./packages/design-system/react"
+    },
+    {
       "path": "./packages/design-system/tokens"
     },
     {
