@@ -9,7 +9,9 @@ import { type TokenType } from "./token-type.js";
  * @template Type - 抽出対象のトークン `$type`
  */
 type TokenPath<Tree extends TokenTree, Type extends TokenType = TokenType> = ValueOf<{
-  readonly [K in keyof Tree & (string | number)]: Tree[K] extends {
+  readonly [K in keyof Tree & (string | number) as K extends `$${string}`
+    ? never
+    : K]: Tree[K] extends {
     readonly $type: infer LeafType extends TokenType;
     readonly $value: unknown;
   }
