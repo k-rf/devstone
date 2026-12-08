@@ -6,6 +6,7 @@
 
 各アプリケーションの起動方法・環境変数は、各ディレクトリの `README.md` を参照してください。
 
+- [agent-analytics](apps/agent-analytics/README.md)
 - [easel](apps/easel/README.md)
 - [notion-toggl-bridge](apps/notion-toggl-bridge/README.md)
 
