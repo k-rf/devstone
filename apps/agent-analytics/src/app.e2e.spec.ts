@@ -1,23 +1,40 @@
 import path from "node:path";
 
 import { BunContext } from "@effect/platform-bun";
-import { Effect } from "effect";
+import { Effect, Layer, ParseResult } from "effect";
 import { vol } from "memfs";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { SessionTranscriptFsLive } from "./adapter/outbound/antigravity/session-transcript.fs.adapter.js";
 import { runCli } from "./app.js";
+import { StdinReadError, StdinReader } from "./runtime/stdin-reader.js";
 import { mockFileSystem } from "./test-utils/mock-fs.js";
 
 const executeCli = (args: readonly string[]) => runCli(["node", "main.js", ...args]);
 
-const provideTestContext = <R, E, A>(effect: Effect.Effect<A, E, R>) =>
-  effect.pipe(Effect.provide(mockFileSystem), Effect.provide(BunContext.layer));
+const provideTestContext = <R, E, A>(
+  stdinLayer: Layer.Layer<StdinReader>,
+  effect: Effect.Effect<A, E, R>,
+) =>
+  effect.pipe(
+    Effect.provide(
+      Layer.mergeAll(
+        BunContext.layer,
+        stdinLayer,
+        SessionTranscriptFsLive.pipe(Layer.provide(mockFileSystem)),
+      ),
+    ),
+  );
 
 const transcriptPath = path.join(process.cwd(), "transcript.jsonl");
 
 beforeEach(() => {
   vol.reset();
   vol.mkdirSync(process.cwd(), { recursive: true });
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
 });
 
 describe("正常系", () => {
@@ -41,34 +58,58 @@ describe("正常系", () => {
     ].join("\n");
 
     vol.fromJSON({
-      "/dev/stdin": JSON.stringify({ transcript_path: transcriptPath }),
       [transcriptPath]: transcriptLines,
     });
 
+    const stdinLayer = Layer.succeed(StdinReader, {
+      readAll: Effect.succeed(JSON.stringify({ transcript_path: transcriptPath })),
+    });
+
     // Act
-    await Effect.runPromise(provideTestContext(executeCli(["statusline"])));
+    await Effect.runPromise(provideTestContext(stdinLayer, executeCli(["statusline"])));
 
     // Assert
+    expect(logSpy).toHaveBeenCalledTimes(1);
     expect(logSpy).toHaveBeenCalledWith(
       "Skills: notion-context-sync(1) | Tools: read_file(1), run_command(1)",
     );
-    logSpy.mockRestore();
   });
 });
 
 describe("異常系", () => {
-  it("stdin の JSON が不正な場合、エラーログを出力して失敗すること", async () => {
+  it("stdin の JSON が不正な場合、エラーログを stderr へ出力して ParseError で失敗すること", async () => {
     // Arrange
-    vol.fromJSON({
-      "/dev/stdin": "invalid-json",
+    const errorSpy = vi.spyOn(console, "error");
+    const stdinLayer = Layer.succeed(StdinReader, {
+      readAll: Effect.succeed("invalid-json"),
     });
 
     // Act
     const error = await Effect.runPromise(
-      Effect.flip(provideTestContext(executeCli(["statusline"]))),
+      Effect.flip(provideTestContext(stdinLayer, executeCli(["statusline"]))),
     );
 
     // Assert
-    expect(error).toBeDefined();
+    expect(ParseResult.isParseError(error)).toBe(true);
+    expect(errorSpy).toHaveBeenCalledTimes(1);
+    expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining("Error:"));
+  });
+
+  it("stdin の読み込みが失敗した場合、エラーログを stderr へ出力して StdinReadError で失敗すること", async () => {
+    // Arrange
+    const errorSpy = vi.spyOn(console, "error");
+    const stdinLayer = Layer.succeed(StdinReader, {
+      readAll: Effect.fail(new StdinReadError({ message: "標準入力の読み込みに失敗しました" })),
+    });
+
+    // Act
+    const error = await Effect.runPromise(
+      Effect.flip(provideTestContext(stdinLayer, executeCli(["statusline"]))),
+    );
+
+    // Assert
+    expect(error).toBeInstanceOf(StdinReadError);
+    expect(errorSpy).toHaveBeenCalledTimes(1);
+    expect(errorSpy).toHaveBeenCalledWith("Error: 標準入力の読み込みに失敗しました");
   });
 });

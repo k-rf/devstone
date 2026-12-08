@@ -8,12 +8,15 @@ import {
   SessionTranscriptPort,
 } from "../../../core/port/outbound/antigravity/session-transcript.port.js";
 
-import { mapTranscriptStepsToToolCalls } from "./transcript.mapper.js";
-import { TranscriptStepFromJsonPayload, type TranscriptStepPayload } from "./transcript.payload.js";
+import { isToolCallsTruncatedStep } from "./session-transcript-truncation.mapper.js";
+import { mapSessionTranscriptStepsToToolCalls } from "./session-transcript.mapper.js";
+import { SessionTranscriptStepPayload } from "./session-transcript.payload.js";
+
+const SessionTranscriptStepFromJsonPayload = Schema.parseJson(SessionTranscriptStepPayload);
 
 const parseJsonlContent = (
   content: string,
-): Effect.Effect<readonly TranscriptStepPayload[], SessionTranscriptError> => {
+): Effect.Effect<readonly SessionTranscriptStepPayload[], SessionTranscriptError> => {
   const lines = content
     .split("\n")
     .map((line) => line.trim())
@@ -21,7 +24,7 @@ const parseJsonlContent = (
 
   return Effect.all(
     lines.map((line) =>
-      Schema.decodeUnknown(TranscriptStepFromJsonPayload)(line).pipe(
+      Schema.decodeUnknown(SessionTranscriptStepFromJsonPayload)(line).pipe(
         Effect.mapError(
           (error) =>
             new SessionTranscriptError({
@@ -37,7 +40,7 @@ const parseJsonlContent = (
 const readTranscriptFile = (
   fs: FileSystem.FileSystem,
   filePath: string,
-): Effect.Effect<readonly TranscriptStepPayload[], SessionTranscriptError> =>
+): Effect.Effect<readonly SessionTranscriptStepPayload[], SessionTranscriptError> =>
   fs.readFileString(filePath).pipe(
     Effect.mapError(
       (error) =>
@@ -52,15 +55,15 @@ const readTranscriptFile = (
 const readFullTranscriptIfNeeded = (
   fs: FileSystem.FileSystem,
   transcriptPath: string,
-  compactSteps: readonly TranscriptStepPayload[],
-): Effect.Effect<readonly TranscriptStepPayload[], SessionTranscriptError> =>
+  compactSteps: readonly SessionTranscriptStepPayload[],
+): Effect.Effect<readonly SessionTranscriptStepPayload[], SessionTranscriptError> =>
   Effect.gen(function* () {
-    const needsFull = compactSteps.some(
-      (step) => step.truncated_fields?.includes("tool_calls") === true,
-    );
+    const needsFull = compactSteps.some((step) => isToolCallsTruncatedStep(step));
     if (!needsFull) return [];
 
     const fullPath = path.join(path.dirname(transcriptPath), "transcript_full.jsonl");
+    if (path.resolve(fullPath) === path.resolve(transcriptPath)) return [];
+
     const exists = yield* fs.exists(fullPath).pipe(
       Effect.mapError(
         (error) =>
@@ -87,7 +90,7 @@ export const SessionTranscriptFsLive = Layer.effect(
         Effect.gen(function* () {
           const compactSteps = yield* readTranscriptFile(fs, transcriptPath);
           const fullSteps = yield* readFullTranscriptIfNeeded(fs, transcriptPath, compactSteps);
-          return mapTranscriptStepsToToolCalls(compactSteps, fullSteps);
+          return mapSessionTranscriptStepsToToolCalls(compactSteps, fullSteps);
         }),
     };
   }),

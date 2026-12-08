@@ -1,6 +1,6 @@
 import { Context, Data, type Effect } from "effect";
 
-import { type ToolCallEntry } from "../../../domain/session-stats.js";
+import { type ToolCallEntry } from "../../../domain/tool-call-entry.js";
 
 /**
  * セッショントランスクリプトの読み取り・解析に関するエラー。

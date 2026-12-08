@@ -1,8 +1,10 @@
 import path from "node:path";
 
+import { FileSystem } from "@effect/platform";
+import { SystemError } from "@effect/platform/Error";
 import { Effect, Layer } from "effect";
 import { vol } from "memfs";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   SessionTranscriptError,
@@ -24,11 +26,11 @@ beforeEach(() => {
 });
 
 describe("正常系", () => {
-  it("truncated_fields に tool_calls が無い場合、transcript.jsonl のみからツール呼び出しを読み取れること", async () => {
+  it("複数行 JSONL で truncated_fields に tool_calls が無い場合、壊れた transcript_full.jsonl があっても読まずに全行を処理できること", async () => {
     // Arrange
     const compactContent = [
       JSON.stringify({
-        step_index: 1,
+        step_index: 0,
         tool_calls: [
           {
             name: "read_file",
@@ -37,10 +39,14 @@ describe("正常系", () => {
         ],
       }),
       "",
+      '  {"step_index":1,"tool_calls":[{"name":"run_command","args":null}]}  ',
+      '{"step_index":2,"tool_calls":null,"truncated_fields":["content"]}',
+      "",
     ].join("\n");
 
     vol.fromJSON({
       [compactPath]: compactContent,
+      [fullPath]: "{ broken full jsonl that must not be read }",
     });
 
     const program = Effect.gen(function* () {
@@ -55,27 +61,64 @@ describe("正常系", () => {
     expect(result).toEqual([
       {
         toolName: "read_file",
-        targetPath: "/workspace/.agents/skills/notion-context-sync/SKILL.md",
+        readFilePath: "/workspace/.agents/skills/notion-context-sync/SKILL.md",
+      },
+      {
+        toolName: "run_command",
       },
     ]);
   });
 
+  it("truncated_fields に tool_calls があっても step_index が欠落している場合は transcript_full.jsonl を読まないこと", async () => {
+    // Arrange
+    vol.fromJSON({
+      [compactPath]: JSON.stringify({
+        truncated_fields: ["tool_calls"],
+        tool_calls: [{ name: "run_command" }],
+      }),
+      [fullPath]: "{ broken full jsonl that must not be read }",
+    });
+
+    const program = Effect.gen(function* () {
+      const port = yield* SessionTranscriptPort;
+      return yield* port.readToolCalls(compactPath);
+    }).pipe(Effect.provide(testLayer));
+
+    // Act
+    const result = await Effect.runPromise(program);
+
+    // Assert
+    expect(result).toEqual([{ toolName: "run_command" }]);
+  });
+
   it("truncated_fields に tool_calls がある場合、同ディレクトリの transcript_full.jsonl から補完できること", async () => {
     // Arrange
-    const compactContent = JSON.stringify({
-      step_index: 2,
-      truncated_fields: ["tool_calls"],
-      tool_calls: [],
-    });
-    const fullContent = JSON.stringify({
-      step_index: 2,
-      tool_calls: [
-        {
-          name: "view_file",
-          args: { AbsolutePath: "/workspace/.agents/skills/git-commit/SKILL.md" },
-        },
-      ],
-    });
+    const compactContent = [
+      JSON.stringify({
+        step_index: 1,
+        tool_calls: [{ name: "run_command" }],
+      }),
+      JSON.stringify({
+        step_index: 2,
+        truncated_fields: ["tool_calls"],
+        tool_calls: [],
+      }),
+    ].join("\n");
+    const fullContent = [
+      JSON.stringify({
+        step_index: 1,
+        tool_calls: [{ name: "run_command" }],
+      }),
+      JSON.stringify({
+        step_index: 2,
+        tool_calls: [
+          {
+            name: "view_file",
+            args: { AbsolutePath: "/workspace/.agents/skills/git-commit/SKILL.md" },
+          },
+        ],
+      }),
+    ].join("\n");
 
     vol.fromJSON({
       [compactPath]: compactContent,
@@ -92,9 +135,10 @@ describe("正常系", () => {
 
     // Assert
     expect(result).toEqual([
+      { toolName: "run_command" },
       {
         toolName: "view_file",
-        targetPath: "/workspace/.agents/skills/git-commit/SKILL.md",
+        readFilePath: "/workspace/.agents/skills/git-commit/SKILL.md",
       },
     ]);
   });
@@ -122,6 +166,43 @@ describe("正常系", () => {
     // Assert
     expect(result).toEqual([{ toolName: "run_command" }]);
   });
+
+  it("transcriptPath 自身が transcript_full.jsonl の場合、二重読み込みせずに処理できること", async () => {
+    // Arrange
+    const readFileStringSpy = vi.fn((filePath: string) =>
+      Effect.succeed(vol.readFileSync(filePath, "utf8") as string),
+    );
+    const existsSpy = vi.fn(() => Effect.succeed(true));
+    const spyLayer = SessionTranscriptFsLive.pipe(
+      Layer.provide(
+        FileSystem.layerNoop({
+          readFileString: readFileStringSpy,
+          exists: existsSpy,
+        }),
+      ),
+    );
+
+    vol.fromJSON({
+      [fullPath]: JSON.stringify({
+        step_index: 1,
+        truncated_fields: ["tool_calls"],
+        tool_calls: [{ name: "run_command" }],
+      }),
+    });
+
+    const program = Effect.gen(function* () {
+      const port = yield* SessionTranscriptPort;
+      return yield* port.readToolCalls(fullPath);
+    }).pipe(Effect.provide(spyLayer));
+
+    // Act
+    const result = await Effect.runPromise(program);
+
+    // Assert
+    expect(result).toEqual([{ toolName: "run_command" }]);
+    expect(readFileStringSpy).toHaveBeenCalledTimes(1);
+    expect(existsSpy).not.toHaveBeenCalled();
+  });
 });
 
 describe("異常系", () => {
@@ -143,7 +224,33 @@ describe("異常系", () => {
   it("transcript.jsonl に不正な JSON 行が含まれる場合、SessionTranscriptError を返すこと", async () => {
     // Arrange
     vol.fromJSON({
-      [compactPath]: "{ invalid json }",
+      [compactPath]: [
+        JSON.stringify({ step_index: 0, tool_calls: [{ name: "run_command" }] }),
+        "{ invalid json }",
+      ].join("\n"),
+    });
+
+    const program = Effect.gen(function* () {
+      const port = yield* SessionTranscriptPort;
+      return yield* port.readToolCalls(compactPath);
+    }).pipe(Effect.provide(testLayer));
+
+    // Act
+    const error = await Effect.runPromise(Effect.flip(program));
+
+    // Assert
+    expect(error).toBeInstanceOf(SessionTranscriptError);
+    expect(error.message).toContain("トランスクリプト行のパースに失敗しました");
+  });
+
+  it("transcript_full.jsonl に不正な JSON 行が含まれる場合、SessionTranscriptError を返すこと", async () => {
+    // Arrange
+    vol.fromJSON({
+      [compactPath]: JSON.stringify({
+        step_index: 1,
+        truncated_fields: ["tool_calls"],
+      }),
+      [fullPath]: "{ broken full jsonl }",
     });
 
     const program = Effect.gen(function* () {
@@ -161,19 +268,34 @@ describe("異常系", () => {
 
   it("完全版トランスクリプトの存在確認が失敗した場合、SessionTranscriptError を返すこと", async () => {
     // Arrange
-    const errorDirPath = path.join(logsDir, "__exists_error__");
-    const errorCompactPath = path.join(errorDirPath, "transcript.jsonl");
-    vol.fromJSON({
-      [errorCompactPath]: JSON.stringify({
-        step_index: 1,
-        truncated_fields: ["tool_calls"],
-      }),
-    });
+    const failingExistsLayer = SessionTranscriptFsLive.pipe(
+      Layer.provide(
+        FileSystem.layerNoop({
+          readFileString: () =>
+            Effect.succeed(
+              JSON.stringify({
+                step_index: 1,
+                truncated_fields: ["tool_calls"],
+              }),
+            ),
+          exists: (targetPath) =>
+            Effect.fail(
+              new SystemError({
+                reason: "Unknown",
+                module: "FileSystem",
+                method: "exists",
+                pathOrDescriptor: targetPath,
+                cause: new Error("simulated exists error"),
+              }),
+            ),
+        }),
+      ),
+    );
 
     const program = Effect.gen(function* () {
       const port = yield* SessionTranscriptPort;
-      return yield* port.readToolCalls(errorCompactPath);
-    }).pipe(Effect.provide(testLayer));
+      return yield* port.readToolCalls(compactPath);
+    }).pipe(Effect.provide(failingExistsLayer));
 
     // Act
     const error = await Effect.runPromise(Effect.flip(program));
