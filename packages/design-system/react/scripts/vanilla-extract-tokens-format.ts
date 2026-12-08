@@ -2,11 +2,6 @@ import { parseThemeTokenPath } from "@devstone/design-system-compiler";
 import { type ThemeMode } from "@devstone/design-system-tokens";
 import { type Format, type TransformedToken } from "style-dictionary/types";
 
-/**
- * Vanilla Extract 向け TypeScript コード生成を行う Style Dictionary Format 名です。
- */
-export const VANILLA_EXTRACT_TOKENS_FORMAT_NAME = "vanilla-extract/typescript" as const;
-
 type NestedTokenEntry = readonly [readonly string[], string];
 
 type SemanticTokenEntry = Readonly<{
@@ -99,7 +94,7 @@ const buildThemeTokenValues = (
  * Vanilla Extract の `createThemeContract` / `createGlobalTheme` 向け TypeScript コードへ整形します。
  */
 export const vanillaExtractTokensFormat: Format = {
-  name: VANILLA_EXTRACT_TOKENS_FORMAT_NAME,
+  name: "vanilla-extract/typescript",
   format: ({ dictionary }) => {
     const semanticEntries = collectSemanticEntries(dictionary.allTokens);
     const themeContractShape = buildContractShape(semanticEntries);

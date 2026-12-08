@@ -3,10 +3,7 @@ import { Primitives, Themes } from "@devstone/design-system-tokens";
 import { logVerbosityLevels } from "style-dictionary/enums";
 import { expect, it } from "vitest";
 
-import {
-  VANILLA_EXTRACT_TOKENS_FORMAT_NAME,
-  vanillaExtractTokensFormat,
-} from "./vanilla-extract-tokens-format.js";
+import { vanillaExtractTokensFormat } from "./vanilla-extract-tokens-format.js";
 
 it("Primitives と Themes から Vanilla Extract 向け TypeScript コードがスナップショット通りに生成されること", async () => {
   const result = await formatDesignTokens({
@@ -19,7 +16,7 @@ it("Primitives と Themes から Vanilla Extract 向け TypeScript コードが�
         files: [
           {
             destination: "tokens.ts",
-            format: VANILLA_EXTRACT_TOKENS_FORMAT_NAME,
+            format: vanillaExtractTokensFormat.name,
           },
         ],
       },

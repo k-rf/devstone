@@ -4,10 +4,7 @@ import { buildDesignTokens } from "@devstone/design-system-compiler";
 import { Primitives, Themes } from "@devstone/design-system-tokens";
 import { logVerbosityLevels } from "style-dictionary/enums";
 
-import {
-  VANILLA_EXTRACT_TOKENS_FORMAT_NAME,
-  vanillaExtractTokensFormat,
-} from "./vanilla-extract-tokens-format.js";
+import { vanillaExtractTokensFormat } from "./vanilla-extract-tokens-format.js";
 
 const buildPath = `${path.resolve(import.meta.dirname, "../src/theme/generated")}/`;
 
@@ -22,7 +19,7 @@ await buildDesignTokens({
       files: [
         {
           destination: "tokens.ts",
-          format: VANILLA_EXTRACT_TOKENS_FORMAT_NAME,
+          format: vanillaExtractTokensFormat.name,
         },
       ],
     },
