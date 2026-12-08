@@ -1,8 +1,8 @@
 import { Primitives, Themes } from "@devstone/design-system-tokens";
 import { expect, it } from "vitest";
 
-import { THEMES_ROOT_KEY } from "./constants.js";
 import { createTokenDictionary } from "./create-token-dictionary.js";
+import { THEMES_ROOT_KEY } from "./themes-root-key.js";
 
 it("Primitive トークンがルートに維持されテーマ別トークンが themes 名前空間配下へ衝突なく配置されること", () => {
   const dictionary = createTokenDictionary({

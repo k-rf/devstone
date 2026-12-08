@@ -1,6 +1,6 @@
 import { type TransformedToken } from "style-dictionary/types";
 
-import { THEMES_ROOT_KEY } from "./constants.js";
+import { THEMES_ROOT_KEY } from "./themes-root-key.js";
 
 /**
  * 変換済みトークンが Primitive トークン（`themes` 名前空間外）に属するかどうかを判定します。

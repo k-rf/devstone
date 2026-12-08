@@ -7,8 +7,8 @@ import {
   type Transform,
 } from "style-dictionary/types";
 
-import { DESIGN_SYSTEM_TRANSFORM_GROUP } from "./constants.js";
 import { createTokenDictionary } from "./create-token-dictionary.js";
+import { DESIGN_SYSTEM_TRANSFORM_GROUP } from "./design-system-transform-group.js";
 import { DESIGN_SYSTEM_TRANSFORMS } from "./transforms/index.js";
 import { type CompileDesignTokensOptions } from "./types.js";
 

@@ -6,7 +6,7 @@ import {
   type Transform,
 } from "style-dictionary/types";
 
-import { type THEMES_ROOT_KEY } from "./constants.js";
+import { type THEMES_ROOT_KEY } from "./themes-root-key.js";
 
 /**
  * Light / Dark の 2 モードを持つテーマ別 DTCG トークン集合型です。

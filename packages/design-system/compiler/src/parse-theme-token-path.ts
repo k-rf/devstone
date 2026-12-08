@@ -1,7 +1,7 @@
 import { type ThemeMode } from "@devstone/design-system-tokens";
 import { type TransformedToken } from "style-dictionary/types";
 
-import { THEMES_ROOT_KEY } from "./constants.js";
+import { THEMES_ROOT_KEY } from "./themes-root-key.js";
 import { type ThemeTokenPath } from "./types.js";
 
 const isThemeMode = (value: string | undefined): value is ThemeMode =>

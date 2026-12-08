@@ -1,6 +1,6 @@
 import { type TokenTree } from "@devstone/design-system-tokens";
 
-import { THEMES_ROOT_KEY } from "./constants.js";
+import { THEMES_ROOT_KEY } from "./themes-root-key.js";
 import {
   type CompiledTokenDictionary,
   type DesignTokenSources,
