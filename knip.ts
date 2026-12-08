@@ -6,7 +6,10 @@ const config: KnipConfig = {
   lefthook: false,
   workspaces: {
     ".": {},
-    "apps/agent-analytics": {},
+    "apps/agent-analytics": {
+      entry: ["src/main.ts"],
+      project: ["src/**/*.ts"],
+    },
     "apps/easel": {
       entry: ["src/main.ts", "src/**/*.spec-d.ts"],
       project: ["src/**/*.ts"],
