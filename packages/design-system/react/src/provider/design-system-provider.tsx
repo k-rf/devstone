@@ -1,11 +1,9 @@
 import { useMemo, type ReactNode } from "react";
 
-import {
-  DesignSystemThemeContext,
-  defaultDesignSystemThemeValue,
-  type DesignSystemThemeValue,
-} from "./design-system-theme-context.js";
+import { defaultDesignSystemThemeValue } from "./default-design-system-theme-value.js";
+import { DesignSystemThemeContext } from "./design-system-theme-context.js";
 import { providerRoot } from "./provider.css.js";
+import { type DesignSystemThemeValue } from "./types.js";
 
 /**
  * `DesignSystemProvider` コンポーネントのプロパティです。
