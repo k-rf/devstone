@@ -1,4 +1,4 @@
-export * from "./theme.js";
-export * from "./theme-contract.js";
-export * from "./theme-mode.js";
+export * from "./types/theme.js";
+export * from "./types/theme-contract.js";
+export * from "./types/theme-mode.js";
 export * from "./themes.js";

@@ -1,6 +1,6 @@
 import { amberTheme } from "./amber/theme.js";
 import { quartzTheme } from "./quartz/theme.js";
-import { type Theme } from "./theme.js";
+import { type Theme } from "./types/theme.js";
 
 /**
  * 定義済みのすべてのテーマを束ねたオブジェクトです。

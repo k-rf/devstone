@@ -1,4 +1,4 @@
-import { type ColorThemeContract } from "../color-theme-contract.js";
+import { type ColorThemeContract } from "../types/color-theme-contract.js";
 
 /**
  * Amber テーマの Light モードにおけるカラートークン定義です。

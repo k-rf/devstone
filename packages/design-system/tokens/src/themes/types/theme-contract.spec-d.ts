@@ -7,7 +7,7 @@ import {
   type ThemeMode,
   type Themes,
   type TokenTree,
-} from "../index.js";
+} from "../../index.js";
 
 describe("正常系", () => {
   it("ThemeContract が SemanticTokenTree<Primitives> および TokenTree を満たすこと", () => {
@@ -20,6 +20,22 @@ describe("正常系", () => {
 
     expectTypeOf<AnyThemeVariant>().toExtend<ThemeContract>();
     expectTypeOf<AnyThemeVariant>().toExtend<SemanticTokenTree<Primitives>>();
+  });
+
+  it("任意のグループ階層に $description を付与した型が ThemeContract・SemanticTokenTree・TokenTree を満たすこと", () => {
+    type DescribedTheme = ThemeContract & {
+      readonly $description: "Theme root";
+      readonly color: ThemeContract["color"] & {
+        readonly $description: "Semantic color tokens";
+        readonly bg: ThemeContract["color"]["bg"] & {
+          readonly $description: "Background roles";
+        };
+      };
+    };
+
+    expectTypeOf<DescribedTheme>().toExtend<ThemeContract>();
+    expectTypeOf<DescribedTheme>().toExtend<SemanticTokenTree<Primitives>>();
+    expectTypeOf<DescribedTheme>().toExtend<TokenTree>();
   });
 });
 
@@ -48,5 +64,19 @@ describe("異常系", () => {
 
     expectTypeOf<InvalidDurationType>().not.toExtend<ThemeContract>();
     expectTypeOf<MissingTokenPath>().not.toExtend<ThemeContract>();
+  });
+
+  it("グループ階層に不正な型の $description を指定した型は ThemeContract を満たさないこと", () => {
+    type InvalidRootDescription = Omit<ThemeContract, "$description"> & {
+      readonly $description: 123;
+    };
+    type InvalidGroupDescription = Omit<ThemeContract, "color"> & {
+      readonly color: Omit<ThemeContract["color"], "$description"> & {
+        readonly $description: 123;
+      };
+    };
+
+    expectTypeOf<InvalidRootDescription>().not.toExtend<ThemeContract>();
+    expectTypeOf<InvalidGroupDescription>().not.toExtend<ThemeContract>();
   });
 });

@@ -1,4 +1,4 @@
-import { type ThemeContract } from "../theme-contract.js";
+import { type ThemeContract } from "../types/theme-contract.js";
 
 import { quartzBase } from "./base.js";
 import { quartzDarkColor } from "./dark-color.js";

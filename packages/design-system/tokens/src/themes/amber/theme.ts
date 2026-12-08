@@ -1,4 +1,4 @@
-import { type Theme } from "../theme.js";
+import { type Theme } from "../types/theme.js";
 
 import { amberDark } from "./dark.js";
 import { amberLight } from "./light.js";
