@@ -1,7 +1,8 @@
 import { type ComponentPropsWithRef } from "react";
 
 import { CardContext } from "./card-context.js";
-import { cardRootRecipe, type CardRecipeVariants } from "./card.css.js";
+import { cardRootRecipe } from "./card-root.css.js";
+import { type CardRecipeVariants } from "./types.js";
 
 /**
  * `Card.Root` コンポーネントのプロパティです。

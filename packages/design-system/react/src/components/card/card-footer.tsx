@@ -1,7 +1,7 @@
 import { useContext, type ComponentPropsWithRef } from "react";
 
 import { CardContext } from "./card-context.js";
-import { cardFooterRecipe } from "./card.css.js";
+import { cardFooterRecipe } from "./card-footer.css.js";
 
 /**
  * `Card.Footer` コンポーネントのプロパティです。

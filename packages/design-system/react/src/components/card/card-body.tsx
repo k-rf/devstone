@@ -1,7 +1,7 @@
 import { useContext, type ComponentPropsWithRef } from "react";
 
+import { cardBodyRecipe } from "./card-body.css.js";
 import { CardContext } from "./card-context.js";
-import { cardBodyRecipe } from "./card.css.js";
 
 /**
  * `Card.Body` コンポーネントのプロパティです。

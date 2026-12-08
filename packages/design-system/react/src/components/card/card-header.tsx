@@ -1,7 +1,7 @@
 import { useContext, type ComponentPropsWithRef } from "react";
 
 import { CardContext } from "./card-context.js";
-import { cardHeaderRecipe } from "./card.css.js";
+import { cardHeaderRecipe } from "./card-header.css.js";
 
 /**
  * `Card.Header` コンポーネントのプロパティです。

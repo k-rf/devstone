@@ -1,6 +1,6 @@
 import { createContext } from "react";
 
-import { type CardSize } from "./card.css.js";
+import { type CardSize } from "./types.js";
 
 /**
  * Card のサイズ設定を子スロットへ伝播するための React Context です。
