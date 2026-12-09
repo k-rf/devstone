@@ -67,7 +67,12 @@ describe("異常系", () => {
     },
     { label: "transcriptPath が空文字", rawJson: JSON.stringify({ transcriptPath: "" }) },
     { label: "transcriptPath が空白のみ", rawJson: JSON.stringify({ transcriptPath: "   " }) },
+    {
+      label: "transcriptPath の前後に空白を含む",
+      rawJson: JSON.stringify({ transcriptPath: " /home/user/transcript.jsonl " }),
+    },
     { label: "transcript_path が null", rawJson: '{"transcript_path":null}' },
+    { label: "transcriptPath が null", rawJson: '{"transcriptPath":null}' },
     { label: "JSON 全体が null", rawJson: "null" },
     { label: "空文字列", rawJson: "" },
     { label: "不正な JSON 構文", rawJson: "{ invalid json" },
