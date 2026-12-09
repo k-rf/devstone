@@ -1,7 +1,7 @@
 import { Command } from "@effect/cli";
 import { Console, Effect, Schema } from "effect";
 
-import { GetSessionStatsInput } from "../../../core/application/get-session-stats.input.js";
+import { type GetSessionStatsInput } from "../../../core/application/get-session-stats.input.js";
 import { getSessionStatsWorkflow } from "../../../core/application/get-session-stats.workflow.js";
 import { StdinReader } from "../../../runtime/stdin-reader.js";
 
@@ -20,9 +20,9 @@ export const statuslineCommand = Command.make("statusline").pipe(
       const stdinReader = yield* StdinReader;
       const rawStdin = yield* stdinReader.readAll;
       const payload = yield* Schema.decodeUnknown(StatuslinePayload)(rawStdin);
-      const input = yield* Schema.decodeUnknown(GetSessionStatsInput)({
+      const input: GetSessionStatsInput = {
         transcriptPath: payload.transcriptPath,
-      });
+      };
       const stats = yield* getSessionStatsWorkflow(input);
       yield* Console.log(formatStatusline(stats));
     }).pipe(Effect.tapError((error) => Console.error(`Error: ${error.message}`))),

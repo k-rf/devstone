@@ -1,10 +1,6 @@
-import { Schema } from "effect";
-
 /**
- * セッション統計取得 Workflow の入力スキーマ。
+ * セッション統計取得 Workflow の入力データ。
  */
-export const GetSessionStatsInput = Schema.Struct({
-  transcriptPath: Schema.NonEmptyTrimmedString,
-});
-
-export type GetSessionStatsInput = typeof GetSessionStatsInput.Type;
+export interface GetSessionStatsInput {
+  readonly transcriptPath: string;
+}
