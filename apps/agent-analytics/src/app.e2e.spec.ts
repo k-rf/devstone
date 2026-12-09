@@ -74,6 +74,79 @@ describe("正常系", () => {
       "Skills: notion-context-sync(1) | Tools: read_file(1), run_command(1)",
     );
   });
+
+  it("transcript.jsonl がまだ存在しない場合、エラーにならず Skills: none | Tools: none を出力すること", async () => {
+    // Arrange
+    const logSpy = vi.spyOn(console, "log");
+    const missingTranscriptPath = path.join(
+      process.cwd(),
+      ".gemini",
+      "antigravity",
+      "brain",
+      "session-new",
+      ".system_generated",
+      "logs",
+      "transcript.jsonl",
+    );
+    const StdinReaderMissingTranscriptMock = Layer.succeed(StdinReader, {
+      readAll: Effect.succeed(JSON.stringify({ transcript_path: missingTranscriptPath })),
+    });
+
+    // Act
+    await Effect.runPromise(
+      provideTestContext(StdinReaderMissingTranscriptMock, executeCli(["statusline"])),
+    );
+
+    // Assert
+    expect(logSpy).toHaveBeenCalledTimes(1);
+    expect(logSpy).toHaveBeenCalledWith("Skills: none | Tools: none");
+  });
+
+  it("stdin の transcript_path が .gemini/antigravity/brain/ を指していても、.gemini/antigravity-cli/brain/ 配下の実ログから1行サマリを出力すること", async () => {
+    // Arrange
+    const logSpy = vi.spyOn(console, "log");
+    const requestedPath = path.join(
+      process.cwd(),
+      ".gemini",
+      "antigravity",
+      "brain",
+      "session-cli",
+      ".system_generated",
+      "logs",
+      "transcript.jsonl",
+    );
+    const actualCliDir = path.join(
+      process.cwd(),
+      ".gemini",
+      "antigravity-cli",
+      "brain",
+      "session-cli",
+      ".system_generated",
+      "logs",
+    );
+    const actualCliPath = path.join(actualCliDir, "transcript.jsonl");
+
+    vol.mkdirSync(actualCliDir, { recursive: true });
+    vol.fromJSON({
+      [actualCliPath]: JSON.stringify({
+        step_index: 1,
+        tool_calls: [{ name: "run_command" }],
+      }),
+    });
+
+    const StdinReaderAntigravityPathMock = Layer.succeed(StdinReader, {
+      readAll: Effect.succeed(JSON.stringify({ transcript_path: requestedPath })),
+    });
+
+    // Act
+    await Effect.runPromise(
+      provideTestContext(StdinReaderAntigravityPathMock, executeCli(["statusline"])),
+    );
+
+    // Assert
+    expect(logSpy).toHaveBeenCalledTimes(1);
+    expect(logSpy).toHaveBeenCalledWith("Skills: none | Tools: run_command(1)");
+  });
 });
 
 describe("異常系", () => {
