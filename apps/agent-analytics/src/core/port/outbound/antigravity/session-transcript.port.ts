@@ -12,6 +12,7 @@ export class SessionTranscriptError extends Data.TaggedError("SessionTranscriptE
 
 /**
  * セッショントランスクリプトからツール呼び出し履歴を取得するための Outbound Port。
+ * 対象トランスクリプトがまだ存在しない場合はエラーにせず空配列を返す。
  */
 export class SessionTranscriptPort extends Context.Tag("SessionTranscriptPort")<
   SessionTranscriptPort,
