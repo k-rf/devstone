@@ -3,7 +3,7 @@ import { Readable } from "node:stream";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
-import { makeStdinReaderBunLive } from "./stdin-reader-bun.js";
+import { StdinReaderBunLive } from "./stdin-reader-bun.js";
 import { StdinReadError, StdinReader } from "./stdin-reader.js";
 
 describe("正常系", () => {
@@ -11,7 +11,7 @@ describe("正常系", () => {
     // Arrange
     const multibyteBuffer = Buffer.from('{"transcript_path":"/workspace/日本語/transcript.jsonl"}');
     const splitIndex = multibyteBuffer.indexOf(Buffer.from("日")) + 1;
-    const streamLayer = makeStdinReaderBunLive(() =>
+    const streamLayer = StdinReaderBunLive(() =>
       Readable.from([
         multibyteBuffer.subarray(0, splitIndex),
         multibyteBuffer.subarray(splitIndex),
@@ -34,7 +34,7 @@ describe("正常系", () => {
 describe("異常系", () => {
   it("ストリームが Error で失敗した場合、StdinReadError を返すこと", async () => {
     // Arrange
-    const streamLayer = makeStdinReaderBunLive(
+    const streamLayer = StdinReaderBunLive(
       () =>
         new Readable({
           read: function read() {
@@ -58,7 +58,7 @@ describe("異常系", () => {
 
   it("ストリームが Error 以外の原因で失敗した場合も、文字列表現を含む StdinReadError を返すこと", async () => {
     // Arrange
-    const streamLayer = makeStdinReaderBunLive(
+    const streamLayer = StdinReaderBunLive(
       () =>
         new Readable({
           read: function read() {

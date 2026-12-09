@@ -16,7 +16,7 @@ const toStdinReadError = (cause: unknown): StdinReadError =>
  * @param getStdin - 読み取り元の Readable ストリームを返す関数
  * @returns StdinReader を提供する Layer
  */
-export const makeStdinReaderBunLive = (getStdin: () => Readable): Layer.Layer<StdinReader> =>
+export const StdinReaderBunLive = (getStdin: () => Readable): Layer.Layer<StdinReader> =>
   Layer.succeed(StdinReader, {
     readAll: BunStream.fromReadable(getStdin, toStdinReadError).pipe(
       Stream.decodeText("utf8"),
