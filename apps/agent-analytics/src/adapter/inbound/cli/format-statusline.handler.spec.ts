@@ -1,12 +1,12 @@
 import { expect, it } from "vitest";
 
-import { type SessionStats } from "../../../core/domain/session-stats.js";
+import { type GetSessionStatsOutput } from "../../../core/application/get-session-stats.output.js";
 
 import { formatStatusline } from "./format-statusline.handler.js";
 
 it("スキルとツールの統計を1行の statusline 文字列に整形できること", () => {
   // Arrange
-  const stats: SessionStats = {
+  const stats: GetSessionStatsOutput = {
     skills: [
       { name: "notion-context-sync", count: 2 },
       { name: "diff-review", count: 1 },
@@ -28,7 +28,7 @@ it("スキルとツールの統計を1行の statusline 文字列に整形でき
 
 it.each<{
   readonly label: string;
-  readonly stats: SessionStats;
+  readonly stats: GetSessionStatsOutput;
   readonly expected: string;
 }>([
   {
