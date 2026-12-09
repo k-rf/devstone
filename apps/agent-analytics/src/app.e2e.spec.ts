@@ -8,20 +8,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SessionTranscriptFsLive } from "./adapter/outbound/antigravity/session-transcript.fs.adapter.js";
 import { runCli } from "./app.js";
 import { StdinReadError, StdinReader } from "./runtime/stdin-reader.js";
-import { mockFileSystem } from "./test-utils/mock-fs.js";
+import { FileSystemMock } from "./test-utils/file-system.mock.js";
 
 const executeCli = (args: readonly string[]) => runCli(["node", "main.js", ...args]);
 
 const provideTestContext = <R, E, A>(
-  stdinLayer: Layer.Layer<StdinReader>,
+  stdinReaderMock: Layer.Layer<StdinReader>,
   effect: Effect.Effect<A, E, R>,
 ) =>
   effect.pipe(
     Effect.provide(
       Layer.mergeAll(
         BunContext.layer,
-        stdinLayer,
-        SessionTranscriptFsLive.pipe(Layer.provide(mockFileSystem)),
+        stdinReaderMock,
+        SessionTranscriptFsLive.pipe(Layer.provide(FileSystemMock)),
       ),
     ),
   );
@@ -61,12 +61,12 @@ describe("正常系", () => {
       [transcriptPath]: transcriptLines,
     });
 
-    const stdinLayer = Layer.succeed(StdinReader, {
+    const StdinReaderMock = Layer.succeed(StdinReader, {
       readAll: Effect.succeed(JSON.stringify({ transcript_path: transcriptPath })),
     });
 
     // Act
-    await Effect.runPromise(provideTestContext(stdinLayer, executeCli(["statusline"])));
+    await Effect.runPromise(provideTestContext(StdinReaderMock, executeCli(["statusline"])));
 
     // Assert
     expect(logSpy).toHaveBeenCalledTimes(1);
@@ -80,13 +80,13 @@ describe("異常系", () => {
   it("stdin の JSON が不正な場合、エラーログを stderr へ出力して ParseError で失敗すること", async () => {
     // Arrange
     const errorSpy = vi.spyOn(console, "error");
-    const stdinLayer = Layer.succeed(StdinReader, {
+    const StdinReaderInvalidJsonMock = Layer.succeed(StdinReader, {
       readAll: Effect.succeed("invalid-json"),
     });
 
     // Act
     const error = await Effect.runPromise(
-      Effect.flip(provideTestContext(stdinLayer, executeCli(["statusline"]))),
+      Effect.flip(provideTestContext(StdinReaderInvalidJsonMock, executeCli(["statusline"]))),
     );
 
     // Assert
@@ -98,13 +98,13 @@ describe("異常系", () => {
   it("stdin の読み込みが失敗した場合、エラーログを stderr へ出力して StdinReadError で失敗すること", async () => {
     // Arrange
     const errorSpy = vi.spyOn(console, "error");
-    const stdinLayer = Layer.succeed(StdinReader, {
+    const StdinReaderErrorMock = Layer.succeed(StdinReader, {
       readAll: Effect.fail(new StdinReadError({ message: "標準入力の読み込みに失敗しました" })),
     });
 
     // Act
     const error = await Effect.runPromise(
-      Effect.flip(provideTestContext(stdinLayer, executeCli(["statusline"]))),
+      Effect.flip(provideTestContext(StdinReaderErrorMock, executeCli(["statusline"]))),
     );
 
     // Assert

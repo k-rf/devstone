@@ -21,9 +21,9 @@ const runFs = <A>(
   });
 
 /**
- * テスト用のインメモリ FileSystem レイヤー（memfs ベース）。
+ * テスト用のインメモリ FileSystem モックレイヤー（memfs ベース）。
  */
-export const mockFileSystem = FileSystem.layerNoop({
+export const FileSystemMock = FileSystem.layerNoop({
   exists: (pathString) => runFs("exists", pathString, () => vol.existsSync(pathString)),
   readFileString: (pathString) =>
     runFs("readFileString", pathString, () => vol.readFileSync(pathString, "utf8") as string),

@@ -10,7 +10,7 @@ import {
   SessionTranscriptError,
   SessionTranscriptPort,
 } from "../../../core/port/outbound/antigravity/session-transcript.port.js";
-import { mockFileSystem } from "../../../test-utils/mock-fs.js";
+import { FileSystemMock } from "../../../test-utils/file-system.mock.js";
 
 import { SessionTranscriptFsLive } from "./session-transcript.fs.adapter.js";
 
@@ -18,7 +18,7 @@ const logsDir = path.join(process.cwd(), "logs");
 const compactPath = path.join(logsDir, "transcript.jsonl");
 const fullPath = path.join(logsDir, "transcript_full.jsonl");
 
-const testLayer = SessionTranscriptFsLive.pipe(Layer.provide(mockFileSystem));
+const testLayer = SessionTranscriptFsLive.pipe(Layer.provide(FileSystemMock));
 
 beforeEach(() => {
   vol.reset();
@@ -173,14 +173,11 @@ describe("正常系", () => {
       Effect.succeed(vol.readFileSync(filePath, "utf8") as string),
     );
     const existsSpy = vi.fn(() => Effect.succeed(true));
-    const spyLayer = SessionTranscriptFsLive.pipe(
-      Layer.provide(
-        FileSystem.layerNoop({
-          readFileString: readFileStringSpy,
-          exists: existsSpy,
-        }),
-      ),
-    );
+    const FileSystemSpyMock = FileSystem.layerNoop({
+      readFileString: readFileStringSpy,
+      exists: existsSpy,
+    });
+    const spyLayer = SessionTranscriptFsLive.pipe(Layer.provide(FileSystemSpyMock));
 
     vol.fromJSON({
       [fullPath]: JSON.stringify({
@@ -268,28 +265,27 @@ describe("異常系", () => {
 
   it("完全版トランスクリプトの存在確認が失敗した場合、SessionTranscriptError を返すこと", async () => {
     // Arrange
+    const FileSystemExistsErrorMock = FileSystem.layerNoop({
+      readFileString: () =>
+        Effect.succeed(
+          JSON.stringify({
+            step_index: 1,
+            truncated_fields: ["tool_calls"],
+          }),
+        ),
+      exists: (targetPath) =>
+        Effect.fail(
+          new SystemError({
+            reason: "Unknown",
+            module: "FileSystem",
+            method: "exists",
+            pathOrDescriptor: targetPath,
+            cause: new Error("simulated exists error"),
+          }),
+        ),
+    });
     const failingExistsLayer = SessionTranscriptFsLive.pipe(
-      Layer.provide(
-        FileSystem.layerNoop({
-          readFileString: () =>
-            Effect.succeed(
-              JSON.stringify({
-                step_index: 1,
-                truncated_fields: ["tool_calls"],
-              }),
-            ),
-          exists: (targetPath) =>
-            Effect.fail(
-              new SystemError({
-                reason: "Unknown",
-                module: "FileSystem",
-                method: "exists",
-                pathOrDescriptor: targetPath,
-                cause: new Error("simulated exists error"),
-              }),
-            ),
-        }),
-      ),
+      Layer.provide(FileSystemExistsErrorMock),
     );
 
     const program = Effect.gen(function* () {

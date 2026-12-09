@@ -22,13 +22,13 @@ describe("正常系", () => {
         },
       ]),
     );
-    const mockPort = Layer.succeed(SessionTranscriptPort, {
+    const SessionTranscriptMock = Layer.succeed(SessionTranscriptPort, {
       readToolCalls: readToolCalls,
     });
 
     const program = getSessionStatsWorkflow({
       transcriptPath: "/workspace/logs/transcript.jsonl",
-    }).pipe(Effect.provide(mockPort));
+    }).pipe(Effect.provide(SessionTranscriptMock));
 
     // Act
     const output = await Effect.runPromise(program);
@@ -52,13 +52,13 @@ describe("異常系", () => {
     const readToolCalls = vi.fn(() =>
       Effect.fail(new SessionTranscriptError({ message: "トランスクリプト読み込み失敗" })),
     );
-    const mockFailingPort = Layer.succeed(SessionTranscriptPort, {
+    const SessionTranscriptErrorMock = Layer.succeed(SessionTranscriptPort, {
       readToolCalls: readToolCalls,
     });
 
     const program = getSessionStatsWorkflow({
       transcriptPath: "/workspace/logs/missing.jsonl",
-    }).pipe(Effect.provide(mockFailingPort));
+    }).pipe(Effect.provide(SessionTranscriptErrorMock));
 
     // Act
     const error = await Effect.runPromise(Effect.flip(program));
