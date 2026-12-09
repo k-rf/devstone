@@ -64,7 +64,9 @@ Skills: notion-context-sync(2), diff-review(1) | Tools: read_file(5), run_comman
 
 - **会話メタデータ**: `conversation_summaries.db`（Bun 標準の `bun:sqlite` 等で参照予定）
 - **実行ログ**: `brain/<id>/.system_generated/logs/transcript.jsonl`
-  （`truncated_fields` に `"tool_calls"` を含むステップは `transcript_full.jsonl` の該当行を参照）
+  （`truncated_fields` に `"tool_calls"` を含むステップは `transcript_full.jsonl` の該当行を参照。
+  セッション開始直後などでファイルが未作成の場合はエラーにせず 0 件 `Skills: none | Tools: none` として終了し、
+  `~/.gemini/antigravity/brain/` パスに実ファイルが無い場合は `~/.gemini/antigravity-cli/brain/` へフォールバック）
 - **スキル定義**: `.agents/skills/` 配下の `SKILL.md` および `references/`・`scripts/`
 - **技術制約**: 外部 DB エンジン（DuckDB 等）は使用せず、Bun ランタイム（`@effect/platform-bun` および
   Bun / Node.js 互換の標準 API）と `Effect-TS`（`Effect.Schema`, `@effect/cli` 等）で型安全に実装します。
