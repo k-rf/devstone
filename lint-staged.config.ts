@@ -1,30 +1,31 @@
 import path from "node:path";
 
-const secretlintIgnoredFilePattern = /^\.secretlint(?:rc(?:\.(?:json|ya?ml|[cm]?js))?|ignore.*)$/i;
+const format = "oxfmt";
+const typecheck = "bash -c 'pnpm run typecheck'";
+
+const secret = (filenames: readonly string[]): readonly string[] => {
+  const ignoredFilePattern = /^\.secretlint(?:rc(?:\.(?:json|ya?ml|[cm]?js))?|ignore.*)$/i;
+  const fileArgs = filenames
+    .filter((filename) => !ignoredFilePattern.test(path.basename(filename)))
+    .map((filename) => (filename.includes('"') ? `'${filename}'` : `"${filename}"`))
+    .join(" ");
+
+  return fileArgs === "" ? [] : [`secretlint --no-gitignore --no-glob -- ${fileArgs}`];
+};
+
+const lint = {
+  code: "eslint --fix --max-warnings 0 --no-warn-ignored",
+  markdown: "markdownlint-cli2 --fix",
+  secret: secret,
+};
 
 const config = {
-  "*": (filenames: readonly string[]): readonly string[] => {
-    const targetFiles = filenames.filter(
-      (filename) => !secretlintIgnoredFilePattern.test(path.basename(filename)),
-    );
-
-    return targetFiles.length === 0
-      ? []
-      : [
-          `secretlint --no-gitignore --no-glob -- ${targetFiles
-            .map((filePath) => (filePath.includes('"') ? `'${filePath}'` : `"${filePath}"`))
-            .join(" ")}`,
-        ];
-  },
-  "*.{ts,mts,cts,tsx}": [
-    "oxfmt",
-    "bash -c 'pnpm run typecheck'",
-    "eslint --fix --max-warnings 0 --no-warn-ignored",
-  ],
-  "*.{js,mjs,cjs,jsx}": ["oxfmt", "eslint --fix --max-warnings 0 --no-warn-ignored"],
-  "*.{json,jsonc}": ["oxfmt", "eslint --fix --max-warnings 0 --no-warn-ignored"],
-  "*.css": ["oxfmt", "eslint --fix --max-warnings 0 --no-warn-ignored"],
-  "*.md": ["oxfmt", "markdownlint-cli2 --fix"],
+  "*": [lint.secret],
+  "*.{ts,mts,cts,tsx}": [format, typecheck, lint.code],
+  "*.{js,mjs,cjs,jsx}": [format, lint.code],
+  "*.{json,jsonc}": [format, lint.code],
+  "*.css": [format, lint.code],
+  "*.md": [format, lint.markdown],
 };
 
 export default config;
