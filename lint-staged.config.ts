@@ -3,10 +3,16 @@ import path from "node:path";
 const format = "oxfmt --no-error-on-unmatched-pattern";
 const typecheck = "bash -c 'pnpm run typecheck'";
 
+// secretlint 組み込みの DEFAULT_IGNORE_PATTERNS のみステージされた場合の exit 2 (Not found target files) を回避する
 const secret = (filenames: readonly string[]): readonly string[] => {
-  const ignoredFilePattern = /^\.secretlint(?:rc(?:\.(?:json|ya?ml|[cm]?js))?|ignore.*)$/i;
+  const ignoredFilePattern = /^\.secretlint(?:rc(?:\.(?:json|ya?ml|js))?|ignore.*)$/i;
+  const ignoredDirectoryPattern = /(?:^|[\\/])(?:\.git|node_modules)(?:[\\/]|$)/i;
   const fileArgs = filenames
-    .filter((filename) => !ignoredFilePattern.test(path.basename(filename)))
+    .filter(
+      (filename) =>
+        !ignoredDirectoryPattern.test(filename) &&
+        !ignoredFilePattern.test(path.basename(filename)),
+    )
     .map((filename) => (filename.includes('"') ? `'${filename}'` : `"${filename}"`))
     .join(" ");
 
@@ -21,12 +27,12 @@ const lint = {
 };
 
 const config = {
-  "*": [lint.secret, lint.spell],
-  "*.{ts,mts,cts,tsx}": [format, typecheck, lint.code],
-  "*.{js,mjs,cjs,jsx}": [format, lint.code],
-  "*.{json,jsonc}": [format, lint.code],
-  "*.css": [format, lint.code],
-  "*.md": [format, lint.markdown],
+  "!(*.{ts,mts,cts,tsx,js,mjs,cjs,jsx,json,jsonc,css,md})": [lint.secret, lint.spell],
+  "*.{ts,mts,cts,tsx}": [format, typecheck, lint.code, lint.secret, lint.spell],
+  "*.{js,mjs,cjs,jsx}": [format, lint.code, lint.secret, lint.spell],
+  "*.{json,jsonc}": [format, lint.code, lint.secret, lint.spell],
+  "*.css": [format, lint.code, lint.secret, lint.spell],
+  "*.md": [format, lint.markdown, lint.secret, lint.spell],
 };
 
 export default config;
