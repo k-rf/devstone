@@ -1,10 +1,12 @@
 import path from "node:path";
 
+import { type Configuration } from "lint-staged";
+
 const format = "oxfmt --no-error-on-unmatched-pattern";
 const typecheck = "bash -c 'pnpm run typecheck'";
 
 // secretlint 組み込みの DEFAULT_IGNORE_PATTERNS のみステージされた場合の exit 2 (Not found target files) を回避する
-const secret = (filenames: readonly string[]): readonly string[] => {
+const secret = (filenames: readonly string[]) => {
   const ignoredFilePattern = /^\.secretlint(?:rc(?:\.(?:json|ya?ml|js))?|ignore.*)$/i;
   const ignoredDirectoryPattern = /(?:^|[\\/])(?:\.git|node_modules)(?:[\\/]|$)/i;
   const fileArgs = filenames
@@ -26,7 +28,7 @@ const lint = {
   secret: secret,
 };
 
-const config = {
+const config: Configuration = {
   "!(*.{ts,mts,cts,tsx,js,mjs,cjs,jsx,json,jsonc,css,md})": [lint.secret, lint.spell],
   "*.{ts,mts,cts,tsx}": [format, typecheck, lint.code, lint.secret, lint.spell],
   "*.{js,mjs,cjs,jsx}": [format, lint.code, lint.secret, lint.spell],
