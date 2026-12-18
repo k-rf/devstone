@@ -1,6 +1,6 @@
 import path from "node:path";
 
-const format = "oxfmt";
+const format = "oxfmt --no-error-on-unmatched-pattern";
 const typecheck = "bash -c 'pnpm run typecheck'";
 
 const secret = (filenames: readonly string[]): readonly string[] => {
