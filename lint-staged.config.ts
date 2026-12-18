@@ -15,12 +15,13 @@ const secret = (filenames: readonly string[]): readonly string[] => {
 
 const lint = {
   code: "eslint --fix --max-warnings 0 --no-warn-ignored",
+  spell: "cspell --config .vscode/cspell.json --no-must-find-files --no-progress",
   markdown: "markdownlint-cli2 --fix",
   secret: secret,
 };
 
 const config = {
-  "*": [lint.secret],
+  "*": [lint.secret, lint.spell],
   "*.{ts,mts,cts,tsx}": [format, typecheck, lint.code],
   "*.{js,mjs,cjs,jsx}": [format, lint.code],
   "*.{json,jsonc}": [format, lint.code],
