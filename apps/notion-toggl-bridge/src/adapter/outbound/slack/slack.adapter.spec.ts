@@ -7,6 +7,7 @@ import { NotificationPort } from "../../../core/port/outbound/slack/notification
 
 import { SlackAdapterLive } from "./slack.adapter";
 
+// secretlint-disable-next-line @secretlint/secretlint-rule-slack
 const webhookUrl = "https://hooks.slack.com/services/T00000000/B00000000/XXXXXXXXXXXXXXXXXXXXXXXX";
 
 const server = setupServer();
