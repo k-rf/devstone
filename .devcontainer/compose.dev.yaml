@@ -68,6 +68,21 @@ x-volume-t3: &volume-t3
   source: ${HOME}/.t3
   target: ${ROOT_REMOTE_HOME}/.t3
 
+x-volume-gcloud: &volume-gcloud
+  type: bind
+  source: ${HOME}/.config/gcloud
+  target: ${ROOT_REMOTE_HOME}/.config/gcloud
+
+x-volume-pulumi: &volume-pulumi
+  type: bind
+  source: ${HOME}/.pulumi
+  target: ${ROOT_REMOTE_HOME}/.pulumi
+
+x-volume-docker: &volume-docker
+  type: bind
+  source: ${HOME}/.docker
+  target: ${ROOT_REMOTE_HOME}/.docker
+
 x-volume-bash-history: &volume-bash-history
   type: volume
   source: root-bash-history
@@ -88,6 +103,9 @@ services:
       - *volume-ghealth
       - *volume-orca
       - *volume-t3
+      - *volume-gcloud
+      - *volume-pulumi
+      - *volume-docker
       - *volume-bash-history
       - type: volume
         source: root-vscode-extensions
@@ -111,6 +129,9 @@ services:
       - *volume-ghealth
       - *volume-orca
       - *volume-t3
+      - *volume-gcloud
+      - *volume-pulumi
+      - *volume-docker
       - *volume-bash-history
       - type: volume
         source: root-orca-config
