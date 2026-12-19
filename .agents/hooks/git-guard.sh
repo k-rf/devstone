@@ -2,8 +2,8 @@
 set -u
 
 deny() { printf '{"decision":"deny","reason":"%s"}\n' "$1"; exit 0; }
-ask() { printf '{"decision":"force_ask","reason":"%s"}\n' "$1"; exit 0; }
-allow() { printf '{"decision":"allow"}\n'; exit 0; }
+force_ask() { printf '{"decision":"force_ask","reason":"%s"}\n' "$1"; exit 0; }
+ask() { printf '{"decision":"ask"}\n'; exit 0; }
 
 command -v jq >/dev/null 2>&1 || deny "jq コマンドが見つからないため安全側でブロックしました。"
 input=$(cat 2>/dev/null) || deny "標準入力の読み取りに失敗したためブロックしました。"
@@ -27,7 +27,7 @@ if [[ $command_line =~ (^|[^[:alnum:]_-])--no-verify([^[:alnum:]_-]|$) ]] \
   deny "ローカルフックを回避する Git 操作は禁止されています。"
 fi
 
-[[ $command_line =~ ${git_command}([[:space:]]+${no_sep})?[[:space:]]+[$q]?push${end} ]] || allow
+[[ $command_line =~ ${git_command}([[:space:]]+${no_sep})?[[:space:]]+[$q]?push${end} ]] || ask
 
 if [[ $command_line =~ [[:space:]][$q]?--(force|delete|mirror)${end} ]] \
   || [[ $command_line =~ [[:space:]][$q]?-[[:alnum:]]*[fd][[:alnum:]]*${end} ]] \
@@ -43,11 +43,11 @@ if [[ $command_line =~ [[:space:]][$q]?-C ]] \
   || [[ $command_line =~ [[:space:]][$q]?--git-dir([=[:space:]$q]|$) ]] \
   || [[ $command_line =~ (^|[^[:alnum:]_])GIT_DIR= ]] \
   || [[ $command_line =~ $cd_command ]]; then
-  ask "対象リポジトリまたは作業ディレクトリが変更されているため git push の確認が必要です。"
+  force_ask "対象リポジトリまたは作業ディレクトリが変更されているため git push の確認が必要です。"
 fi
 
 branch=$(git -C "$cwd" symbolic-ref --short HEAD 2>/dev/null || true)
 [[ $branch == "main" || $branch == "master" ]] && deny "保護ブランチ (${branch}) からの git push は禁止されています。"
-[[ $command_line =~ [[:space:]][$q]?--(force-with-lease(=${lease_value})?|force-if-includes|all|branches)${end} ]] && ask "確認が必要な git push オプションが含まれています。"
-[[ -z $branch ]] && ask "現在ブランチを特定できないため git push の確認が必要です。"
-allow
+[[ $command_line =~ [[:space:]][$q]?--(force-with-lease(=${lease_value})?|force-if-includes|all|branches)${end} ]] && force_ask "確認が必要な git push オプションが含まれています。"
+[[ -z $branch ]] && force_ask "現在ブランチを特定できないため git push の確認が必要です。"
+ask
