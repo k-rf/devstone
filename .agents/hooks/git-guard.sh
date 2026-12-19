@@ -14,6 +14,7 @@ q="\"'"
 end="([$q]?([[:space:];&|()]|$))"
 no_sep='[^;&|]+'
 ref_tail="[^[:space:];&|()$q]+"
+lease_value="[^[:space:];&|()<>]*"
 git_command="(^|[[:space:];&|(])[$q]?([^[:space:];&|()]*/)?git[$q]?"
 cd_command="(^|[[:space:];&|(])[$q]?cd${end}"
 lower=${command_line,,}
@@ -30,7 +31,7 @@ fi
 
 if [[ $command_line =~ [[:space:]][$q]?--(force|delete|mirror)${end} ]] \
   || [[ $command_line =~ [[:space:]][$q]?-[[:alnum:]]*[fd][[:alnum:]]*${end} ]] \
-  || [[ $command_line =~ [[:space:]][$q]*[+:]${ref_tail} ]] \
+  || [[ $command_line =~ [[:space:]][$q]*[+:][$q]*${ref_tail} ]] \
   || [[ $command_line =~ ([[:space:]$q]|:)(refs/heads/)?(main|master)${end} ]]; then
   deny "破壊的な git push または保護ブランチへの push は禁止されています。"
 fi
@@ -47,6 +48,6 @@ fi
 
 branch=$(git -C "$cwd" symbolic-ref --short HEAD 2>/dev/null || true)
 [[ $branch == "main" || $branch == "master" ]] && deny "保護ブランチ (${branch}) からの git push は禁止されています。"
-[[ $command_line =~ [[:space:]][$q]?--(force-with-lease(=${ref_tail})?|force-if-includes|all|branches)${end} ]] && ask "確認が必要な git push オプションが含まれています。"
+[[ $command_line =~ [[:space:]][$q]?--(force-with-lease(=${lease_value})?|force-if-includes|all|branches)${end} ]] && ask "確認が必要な git push オプションが含まれています。"
 [[ -z $branch ]] && ask "現在ブランチを特定できないため git push の確認が必要です。"
 allow
