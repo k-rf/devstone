@@ -12,7 +12,7 @@ command_line=$(printf '%s' "$input" | jq -er '.toolCall.args.CommandLine | strin
 
 q="\"'"
 end="([$q]?([[:space:];&|()]|$))"
-no_sep='[^;&|()]+'
+no_sep='[^;&|]+'
 ref_tail="[^[:space:];&|()$q]+"
 git_command="(^|[[:space:];&|(])[$q]?([^[:space:];&|()]*/)?git[$q]?"
 cd_command="(^|[[:space:];&|(])[$q]?cd${end}"
