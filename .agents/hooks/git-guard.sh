@@ -23,7 +23,7 @@ if [[ $command_line =~ (^|[^[:alnum:]_-])--no-verify([^[:alnum:]_-]|$) ]] \
   || [[ $lower =~ (^|[^a-z0-9_])lefthook=[$q]?(0|false)($|[^a-z0-9_]) ]] \
   || [[ $lower == *"lefthook_exclude="* ]] \
   || [[ $lower == *"core.hooks""path"* ]] \
-  || { [[ $command_line =~ ${git_command}([[:space:]]+${no_sep})?[[:space:]]+[$q]?(commit|am)${end} ]] && [[ $command_line =~ [[:space:]][$q]?-[[:alnum:]]*n ]]; }; then
+  || { [[ $command_line =~ ${git_command}([[:space:]]+${no_sep})?[[:space:]]+[$q]?(commit|am)${end} ]] && [[ $command_line =~ [[:space:]][$q]?-[[:alnum:]]*n([[:alnum:]]*${end}|m|F|C|c|t|u|S|p) ]]; }; then
   deny "ローカルフックを回避する Git 操作は禁止されています。"
 fi
 
