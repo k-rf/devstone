@@ -5,7 +5,9 @@ const config: KnipConfig = {
   ignoreDependencies: ["commitlint", "nyc", "lefthook"],
   lefthook: false,
   workspaces: {
-    ".": {},
+    ".": {
+      entry: [".agents/hooks/git-guard.ts"],
+    },
     "apps/agent-analytics": {
       entry: ["src/main.ts"],
       project: ["src/**/*.ts"],

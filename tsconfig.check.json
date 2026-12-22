@@ -4,6 +4,6 @@
     "noEmit": true,
     "outDir": "dist"
   },
-  "include": ["**/*.ts"],
+  "include": ["**/*.ts", ".agents/**/*.ts"],
   "exclude": ["packages/", "apps/", "automations/"]
 }
