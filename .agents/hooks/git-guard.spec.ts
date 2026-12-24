@@ -164,6 +164,7 @@ await Promise.all([
       ],
       ["git や lefthook を含まない bash -c リテラル", "bash -c 'echo hello'"],
       ["git や lefthook を含まない sh -c リテラル", "sh -c 'echo ok'"],
+      ["-o オプション付きで危険語を含まない bash -c リテラル", "bash -o err" + "exit -c 'echo ok'"],
     ];
 
     await Promise.all([
@@ -341,6 +342,10 @@ await Promise.all([
       ["動的な bash -c 引数", 'bash -c "$CMD"'],
       ["動的な sh -c 引数", 'sh -c "$SCRIPT"'],
       ["フルパス /bin/bash の動的 -c 引数", '/bin/bash -c "$CMD"'],
+      ["-- 終端付きの bash -c 文字列実行", "bash -c -- 'git push --force'"],
+      ["-o オプション前置の bash -c 文字列実行", "bash -o err" + "exit -c 'git push --force'"],
+      ["-- 終端付きの動的 sh -c 引数", 'sh -c -- "$CMD"'],
+      ["-co 結合オプション付きの bash 文字列実行", "bash -co err" + "exit 'git push --force'"],
     ];
 
     await Promise.all(runCases(cases, "force_ask"));

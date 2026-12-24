@@ -228,13 +228,32 @@ const checkGit = (words: readonly WordInfo[], state: State): GuardDecision => {
   return hasBypass ? deny(HOOK_DENY) : nextState.decision;
 };
 
+const isShellOptionWithArg = (text: string): boolean =>
+  text === "--init-file" || text === "--rc" + "file" || /^(?:-(?!-)|\+)[^oO]*[oO]$/u.test(text);
+
+const scanShellArgs = (
+  rest: readonly WordInfo[],
+  index: number,
+  hasCommandFlag: boolean,
+): WordInfo | undefined => {
+  const current = rest[index];
+  if (!current) {
+    return undefined;
+  }
+  const text = current.text;
+  if (text === "--" || text === "-") {
+    return hasCommandFlag ? rest[index + 1] : undefined;
+  }
+  if (!/^[-+]./su.test(text)) {
+    return hasCommandFlag ? current : undefined;
+  }
+  const nextHasC = hasCommandFlag || /^-(?!-)[^oO]*c/u.test(text);
+  const step = isShellOptionWithArg(text) ? 2 : 1;
+  return scanShellArgs(rest, index + step, nextHasC);
+};
+
 const checkShellCall = (rest: readonly WordInfo[]): GuardDecision => {
-  const stop = rest.findIndex((word) => word.text === "--" || !word.text.startsWith("-"));
-  const head = stop === -1 ? rest : rest.slice(0, stop);
-  const flagIndex = head.findIndex(
-    (word) => !word.text.startsWith("--") && word.text.includes("c"),
-  );
-  const script = flagIndex === -1 ? undefined : rest[flagIndex + 1];
+  const script = scanShellArgs(rest, 0, false);
   const lower = script ? script.text.toLowerCase() : "";
   const needsAsk = Boolean(
     script && (script.isDynamic || lower.includes("git") || lower.includes("lefthook")),
