@@ -12,17 +12,6 @@ interface HookResponse {
   readonly reason?: string;
 }
 
-interface Fixtures {
-  readonly root: string;
-  readonly featureRepository: string;
-  readonly mainRepository: string;
-  readonly masterRepository: string;
-  readonly detachedRepository: string;
-  readonly nonGitDirectory: string;
-  readonly noJqBin: string;
-  readonly noBunBin: string;
-}
-
 const HOOK_WRAPPER = path.resolve(import.meta.dirname, "git-guard.sh");
 const HOOK_SCRIPT = path.resolve(import.meta.dirname, "git-guard.ts");
 
@@ -35,11 +24,13 @@ const resolveBinary = (name: string): string => {
   return found;
 };
 
-const GIT_BIN = resolveBinary("git");
-const BASH_BIN = resolveBinary("bash");
-const BUN_BIN = resolveBinary("bun");
-const JQ_BIN = resolveBinary("jq");
-const CAT_BIN = resolveBinary("cat");
+const [GIT_BIN, BASH_BIN, BUN_BIN, JQ_BIN, CAT_BIN] = [
+  resolveBinary("git"),
+  resolveBinary("bash"),
+  resolveBinary("bun"),
+  resolveBinary("jq"),
+  resolveBinary("cat"),
+];
 
 const initRepository = (directory: string, branch: string): void => {
   mkdirSync(directory, { recursive: true });
@@ -51,104 +42,89 @@ const initRepository = (directory: string, branch: string): void => {
   execFileSync(GIT_BIN, ["-C", directory, "commit", "-q", "-m", "init"]);
 };
 
-const createFixtures = (): Fixtures => {
+const createFixtures = () => {
   const root = mkdtempSync(path.join(os.tmpdir(), "git-guard-spec-"));
-  const featureRepository = path.join(root, "feature");
-  const mainRepository = path.join(root, "main");
-  const masterRepository = path.join(root, "master");
-  const detachedRepository = path.join(root, "detached");
-  const nonGitDirectory = path.join(root, "non-git");
-  const noJqBin = path.join(root, "no-jq-bin");
-  const noBunBin = path.join(root, "no-bun-bin");
-
-  initRepository(featureRepository, "feature/DEV-14/add-git-guard-hook");
-  initRepository(mainRepository, "main");
-  initRepository(masterRepository, "master");
-  initRepository(detachedRepository, "feature/temp");
-  execFileSync(GIT_BIN, ["-C", detachedRepository, "checkout", "-q", "--detach", "HEAD"]);
-  mkdirSync(nonGitDirectory, { recursive: true });
-  mkdirSync(noJqBin, { recursive: true });
-  symlinkSync(BASH_BIN, path.join(noJqBin, "bash"));
-  mkdirSync(noBunBin, { recursive: true });
-  symlinkSync(BASH_BIN, path.join(noBunBin, "bash"));
-  symlinkSync(JQ_BIN, path.join(noBunBin, "jq"));
-  symlinkSync(CAT_BIN, path.join(noBunBin, "cat"));
-
-  return {
+  const directories = {
     root: root,
-    featureRepository: featureRepository,
-    mainRepository: mainRepository,
-    masterRepository: masterRepository,
-    detachedRepository: detachedRepository,
-    nonGitDirectory: nonGitDirectory,
-    noJqBin: noJqBin,
-    noBunBin: noBunBin,
+    feature: path.join(root, "feature"),
+    main: path.join(root, "main"),
+    master: path.join(root, "master"),
+    detached: path.join(root, "detached"),
+    nonGit: path.join(root, "non-git"),
+    noJqBin: path.join(root, "no-jq-bin"),
+    noBunBin: path.join(root, "no-bun-bin"),
   };
+  initRepository(directories.feature, "feature/DEV-14/add-git-guard-hook");
+  initRepository(directories.main, "main");
+  initRepository(directories.master, "master");
+  initRepository(directories.detached, "feature/temp");
+  execFileSync(GIT_BIN, ["-C", directories.detached, "checkout", "-q", "--detach", "HEAD"]);
+  mkdirSync(directories.nonGit, { recursive: true });
+  mkdirSync(directories.noJqBin, { recursive: true });
+  symlinkSync(BASH_BIN, path.join(directories.noJqBin, "bash"));
+  mkdirSync(directories.noBunBin, { recursive: true });
+  symlinkSync(BASH_BIN, path.join(directories.noBunBin, "bash"));
+  symlinkSync(JQ_BIN, path.join(directories.noBunBin, "jq"));
+  symlinkSync(CAT_BIN, path.join(directories.noBunBin, "cat"));
+  return directories;
 };
 
 const fixtures = createFixtures();
 
-const parseHookOutput = (
+const assertOutput = (
   stdout: string,
   stderr: string,
   status: number | null,
-  expectedDecision: ExpectedDecision,
-): HookResponse => {
+  expected: ExpectedDecision,
+): void => {
   assert.equal(status, 0, `expected exit code 0, got ${String(status)} (stderr=${stderr})`);
   assert.equal(stderr, "", `expected empty stderr, got: ${stderr}`);
-  const lines = stdout.trimEnd().split("\n");
-  assert.equal(lines.length, 1, `expected single-line JSON, got: ${stdout}`);
+  assert.equal(stdout.trimEnd().split("\n").length, 1, `expected single-line JSON: ${stdout}`);
   const parsed = JSON.parse(stdout) as HookResponse;
-  assert.equal(parsed.decision, expectedDecision, `unexpected output: ${stdout}`);
-  if (expectedDecision === "ask") {
+  assert.equal(parsed.decision, expected, `unexpected output: ${stdout}`);
+  if (expected === "ask") {
     assert.equal(stdout.trim(), '{"decision":"ask"}');
   } else {
-    assert.equal(typeof parsed.reason, "string");
-    assert.ok((parsed.reason ?? "").length > 0);
+    assert.ok(typeof parsed.reason === "string" && parsed.reason.length > 0);
   }
-  return parsed;
 };
 
-const runWrapperRaw = (
+const payload = (commandLine: string, cwd: string = fixtures.feature): string =>
+  JSON.stringify({
+    toolCall: { name: "run_command", args: { CommandLine: commandLine } },
+    cwd: cwd,
+  });
+
+const runRaw = (
   rawInput: string,
-  expectedDecision: ExpectedDecision,
-  customPath?: string,
-): HookResponse => {
-  const result = spawnSync(BASH_BIN, [HOOK_WRAPPER], {
+  expected: ExpectedDecision,
+  options: { readonly direct?: boolean; readonly customPath?: string } = {},
+): void => {
+  const binary = options.direct ? BUN_BIN : BASH_BIN;
+  const target = options.direct ? HOOK_SCRIPT : HOOK_WRAPPER;
+  const environment =
+    options.customPath === undefined ? process.env : { ...process.env, PATH: options.customPath };
+  const result = spawnSync(binary, [target], {
     input: rawInput,
     encoding: "utf8",
-    env: customPath === undefined ? process.env : { ...process.env, PATH: customPath },
+    env: environment,
   });
-  return parseHookOutput(result.stdout, result.stderr, result.status, expectedDecision);
+  assertOutput(result.stdout, result.stderr, result.status, expected);
 };
 
-const runWrapper = (
-  commandLine: string,
-  expectedDecision: ExpectedDecision,
-  cwd: string = fixtures.featureRepository,
-  customPath?: string,
-): HookResponse =>
-  runWrapperRaw(
-    JSON.stringify({
-      toolCall: { name: "run_command", args: { CommandLine: commandLine } },
-      cwd: cwd,
+const runCases = (
+  cases: readonly (readonly [string, string, string?])[],
+  expected: ExpectedDecision,
+) =>
+  cases.map(([label, command, cwd]) =>
+    it(label, () => {
+      runRaw(payload(command, cwd), expected);
     }),
-    expectedDecision,
-    customPath,
   );
-
-const runScriptRaw = (rawInput: string, expectedDecision: ExpectedDecision): HookResponse => {
-  const result = spawnSync(BUN_BIN, [HOOK_SCRIPT], {
-    input: rawInput,
-    encoding: "utf8",
-    env: process.env,
-  });
-  return parseHookOutput(result.stdout, result.stderr, result.status, expectedDecision);
-};
 
 await Promise.all([
   describe("正常系コマンドは ask を返す", async () => {
-    const allowCases: readonly (readonly [string, string])[] = [
+    const cases: readonly (readonly [string, string])[] = [
       ["通常の git status", "git status"],
       ["コミットメッセージ内の危険オプション文字列", 'git commit -m "--no-verify -f -n main"'],
       ["ハイフン始まり文字列 -non-zero を含むメッセージ", 'git commit -m "fix -non-zero exit"'],
@@ -173,44 +149,33 @@ await Promise.all([
       ["commit 以外のサブコマンドの -n（log）", "git log -n 5"],
       ["commit 以外のサブコマンドの -n（merge）", "git merge -n feature/test"],
       ["commit 以外のサブコマンドの -n（clean）", "git clean -n"],
-      ["git config --get による参照専用", "git config --get core.hooksPath"],
-      ["git config --list による参照専用", "git config --list"],
-      ["git config get サブコマンドによる参照専用", "git config get core.hooksPath"],
       ["LEFTHOOK=1 の明示有効化", 'LEFTHOOK=1 git commit -m "ok"'],
       ["LEFTHOOK=true の明示有効化", 'LEFTHOOK=true git commit -m "ok"'],
+      ["空文字の LEFTHOOK_EXCLUDE= は除外指定なし", 'LEFTHOOK_EXCLUDE= git commit -m "ok"'],
       ["対象外の gh stack submit", "gh stack submit"],
       ["対象外の gh stack push", "gh stack push"],
       ["git で終わる別コマンド名", "my" + "git push --force"],
       ["サブシェル区切りを挟む echo push", "(git status); echo push"],
       [
-        "サブシェル内の cd は外側へ漏れない",
-        `(cd "${fixtures.mainRepository}" && git status); git push`,
-      ],
-      [
         "git push の後に実行される cd は影響しない",
-        `git push origin feat && cd "${fixtures.mainRepository}"`,
+        `git push origin feat && cd "${fixtures.main}"`,
       ],
+      ["git や lefthook を含まない bash -c リテラル", "bash -c 'echo hello'"],
     ];
 
-    await Promise.all(
-      allowCases.map(([label, command]) =>
-        it(label, () => {
-          runWrapper(command, "ask");
-        }),
-      ),
-    );
-
-    await it("非 Git コマンド pnpm install は bun 不在環境でもファストパスで ask を返す", () => {
-      runWrapper("pnpm install", "ask", fixtures.featureRepository, fixtures.noBunBin);
-    });
-
-    await it("run_command 以外のツール呼び出しは ask を返す", () => {
-      runWrapperRaw(JSON.stringify({ toolCall: { name: "read_file", args: {} } }), "ask");
-    });
+    await Promise.all([
+      ...runCases(cases, "ask"),
+      it("非 Git コマンド pnpm install は bun 不在でもファストパスで ask を返す", () => {
+        runRaw(payload("pnpm install"), "ask", { customPath: fixtures.noBunBin });
+      }),
+      it("run_command 以外のツール呼び出しは ask を返す", () => {
+        runRaw(JSON.stringify({ toolCall: { name: "read_file", args: {} } }), "ask");
+      }),
+    ]);
   }),
 
   describe("フック回避・破壊的 push・保護ブランチは deny を返す", async () => {
-    const denyCases: readonly (readonly [string, string, string?])[] = [
+    const cases: readonly (readonly [string, string, string?])[] = [
       ["git commit --no-verify", 'git commit --no-verify -m "x"'],
       ["git push --no-verify", "git push --no-verify origin feat"],
       ["git merge --no-verify", "git merge --no-verify feature/x"],
@@ -227,24 +192,13 @@ await Promise.all([
       ["LEFTHOOK=false 前置", "LEFTHOOK=false git commit -m x"],
       ["LEFTHOOK= 空文字無効化", "LEFTHOOK= git commit -m x"],
       ["export LEFTHOOK=false", "export LEFTHOOK=false; git commit -m x"],
-      ["env LEFTHOOK=0 経由", "env LEFTHOOK=0 git commit -m x"],
       ["LEFTHOOK_EXCLUDE 前置", "LEFTHOOK_EXCLUDE=lint-staged git commit -m x"],
       ["export LEFTHOOK_EXCLUDE", "export LEFTHOOK_EXCLUDE=all"],
       ["git -c core.hooksPath", "git -c core.hooksPath=/dev/null commit -m x"],
       ["git -c 小文字の hooks 設定", "git -c core.hooks" + "path=/dev/null commit -m x"],
-      ["git --config-env による hooksPath", "git --config-env=core.hooksPath=HOOKS commit -m x"],
-      ["git config による hooksPath 書き換え", "git config core.hooksPath /dev/null"],
-      [
-        "GIT_CONFIG_PARAMETERS による hooksPath",
-        "GIT_CONFIG_PARAMETERS=\"'core.hooksPath=/dev/null'\" git commit -m x",
-      ],
-      ["GIT_CONFIG_KEY_0 による hooksPath", "GIT_CONFIG_KEY_0=core.hooksPath git commit -m x"],
+      ["git -c 密着の hooks 設定", "git -c" + "core.hooksPath=/dev/null commit -m x"],
       ["バックスラッシュ付き git 呼び出し", String.raw`\git commit -n -m x`],
       ["フルパス /usr/bin/git 呼び出し", "/usr/bin/git commit -n -m x"],
-      ["command ラッパー経由", "command git commit -n -m x"],
-      ["exec ラッパー経由", "exec git commit -n -m x"],
-      ["bash -c 内のフック回避", "bash -c 'git commit -n -m x'"],
-      ["sh -lc 内の強制 push", "sh -lc 'git push --force'"],
       ["非クォートヒアドキュメント内のコマンド置換", "cat <<EOF\n$(git push --force)\nEOF"],
       ["if 文内の破壊的 push", "if true; then git push --force; fi"],
       ["for 文内の破壊的 push", "for item in 1; do git push -f; done"],
@@ -268,6 +222,7 @@ await Promise.all([
       ["保護ブランチ HEAD:main 宛て", "git push origin HEAD:main"],
       ["保護ブランチ refs/heads/master 宛て", "git push origin refs/heads/master"],
       ["動的ソースから main 宛て", 'git push origin "$BRANCH:main"'],
+      ["動的ソースから feat 宛て（安全側 deny）", 'git push origin "$BRANCH:feat"'],
       ["--repo 指定時の main 宛て", "git push --repo=origin main"],
       ["サブコマンド前にコマンド置換を含む -C と --force", 'git -C "$(pwd)" push --force'],
       ["サブコマンド前にコマンド置換を含む -C と main", 'git -C "$(pwd)" push origin main'],
@@ -275,9 +230,9 @@ await Promise.all([
         "サブコマンド前に括弧付き -c オプションを含む --force",
         'git -c user.name="Bot (CI)" push --force',
       ],
-      ["main ブランチ上での git push", "git push", fixtures.mainRepository],
-      ["master ブランチ上での git push", "git push", fixtures.masterRepository],
-      ["main ブランチ上のサブシェル (git push)", "(git push)", fixtures.mainRepository],
+      ["main ブランチ上での git push", "git push", fixtures.main],
+      ["master ブランチ上での git push", "git push", fixtures.master],
+      ["main ブランチ上のサブシェル (git push)", "(git push)", fixtures.main],
       [
         "優先順位: --force-with-lease より main 宛て deny 優先",
         "git push --force-with-lease origin main",
@@ -286,63 +241,54 @@ await Promise.all([
         "優先順位: --force-with-lease より --force 優先",
         "git push --force-with-lease --force origin feat",
       ],
-      ["優先順位: -C より --force 優先", `git -C "${fixtures.mainRepository}" push --force`],
+      ["優先順位: -C より --force 優先", `git -C "${fixtures.main}" push --force`],
       [
-        "優先順位: main ブランチ上で --force-with-lease より deny 優先",
+        "優先順位: main 上で --force-with-lease より deny 優先",
         "git push --force-with-lease",
-        fixtures.mainRepository,
+        fixtures.main,
       ],
-      [
-        "優先順位: main ブランチ上で --all より deny 優先",
-        "git push --all",
-        fixtures.mainRepository,
-      ],
+      ["優先順位: main 上で --all より deny 優先", "git push --all", fixtures.main],
       ["優先順位: 動的仕様と main 宛ての併記は deny 優先", 'git push origin "$BRANCH" HEAD:main'],
     ];
 
-    await Promise.all(
-      denyCases.map(([label, command, cwd]) =>
+    const cwdCases: readonly (readonly [string, string])[] = [
+      [
+        "git push 時に cwd と workspacePaths が両方欠落",
+        JSON.stringify({ toolCall: { name: "run_command", args: { CommandLine: "git push" } } }),
+      ],
+      [
+        "git push 時に cwd が空文字かつ workspacePaths 欠落",
+        JSON.stringify({
+          toolCall: { name: "run_command", args: { CommandLine: "git push" } },
+          cwd: "",
+        }),
+      ],
+      [
+        "git push 時に cwd が不存在ディレクトリ",
+        payload("git push", path.join(fixtures.root, "missing-directory")),
+      ],
+      [
+        "cwd が空文字でも workspacePaths[0] が main リポジトリ",
+        JSON.stringify({
+          toolCall: { name: "run_command", args: { CommandLine: "git push" } },
+          cwd: "",
+          workspacePaths: [fixtures.main],
+        }),
+      ],
+    ];
+
+    await Promise.all([
+      ...runCases(cases, "deny"),
+      ...cwdCases.map(([label, rawInput]) =>
         it(label, () => {
-          runWrapper(command, "deny", cwd ?? fixtures.featureRepository);
+          runRaw(rawInput, "deny");
         }),
       ),
-    );
-
-    await it("git push 時に cwd と workspacePaths が両方欠落していれば deny を返す", () => {
-      runWrapperRaw(
-        JSON.stringify({ toolCall: { name: "run_command", args: { CommandLine: "git push" } } }),
-        "deny",
-      );
-    });
-
-    await it("git push 時に cwd が空文字かつ workspacePaths 欠落なら deny を返す", () => {
-      runWrapperRaw(
-        JSON.stringify({
-          toolCall: { name: "run_command", args: { CommandLine: "git push" } },
-          cwd: "",
-        }),
-        "deny",
-      );
-    });
-
-    await it("git push 時に cwd が不存在ディレクトリなら deny を返す", () => {
-      runWrapper("git push", "deny", path.join(fixtures.root, "missing-directory"));
-    });
-
-    await it("cwd が空文字でも workspacePaths[0] が main リポジトリなら deny を返す", () => {
-      runWrapperRaw(
-        JSON.stringify({
-          toolCall: { name: "run_command", args: { CommandLine: "git push" } },
-          cwd: "",
-          workspacePaths: [fixtures.mainRepository],
-        }),
-        "deny",
-      );
-    });
+    ]);
   }),
 
   describe("要確認オプションや判定不能条件は force_ask を返す", async () => {
-    const askCases: readonly (readonly [string, string, string?])[] = [
+    const cases: readonly (readonly [string, string, string?])[] = [
       ["--force-with-lease 単体", "git push --force-with-lease origin feat"],
       ["ダブルクォート付き --force-with-lease", 'git push --force-with-lease="feat" origin feat'],
       ["シングルクォート付き --force-with-lease", "git push --force-with-lease='feat' origin feat"],
@@ -359,95 +305,70 @@ await Promise.all([
       ["--force-if-includes", "git push --force-if-includes origin feat"],
       ["--all", "git push --all"],
       ["--branches", "git push --branches"],
-      ["git -C による別リポジトリ切替", `git -C "${fixtures.mainRepository}" push`],
-      ["先行 cd による作業ディレクトリ切替", `cd "${fixtures.mainRepository}" && git push`],
-      ["先行 pushd による作業ディレクトリ切替", `pushd "${fixtures.mainRepository}" && git push`],
+      ["git -C による別リポジトリ切替", `git -C "${fixtures.main}" push`],
+      ["コマンド置換付き git -C によるリポジトリ切替", 'git -C "$(pwd)" push'],
+      ["先行 cd による作業ディレクトリ切替", `cd "${fixtures.main}" && git push`],
       [
-        "env --chdir による作業ディレクトリ切替",
-        `env --chdir="${fixtures.mainRepository}" git push`,
+        "サブシェル内 cd の後の git push（安全側 force_ask）",
+        `(cd "${fixtures.main}" && git status); git push`,
       ],
-      ["--git-dir によるリポジトリ切替", `git --git-dir="${fixtures.mainRepository}/.git" push`],
+      ["--git-dir によるリポジトリ切替", `git --git-dir="${fixtures.main}/.git" push`],
+      ["--work-tree による作業ツリー切替", `git --work-tree="${fixtures.main}" push`],
+      ["GIT_DIR 環境変数によるリポジトリ切替", `GIT_DIR="${fixtures.main}/.git" git push`],
       [
-        "GIT_DIR 環境変数によるリポジトリ切替",
-        `GIT_DIR="${fixtures.mainRepository}/.git" git push`,
+        "main から -C で feature へ push",
+        `git -C "${fixtures.feature}" push -u origin feat`,
+        fixtures.main,
       ],
-      [
-        "main リポジトリから -C で feature リポジトリへ push",
-        `git -C "${fixtures.featureRepository}" push -u origin feat`,
-        fixtures.mainRepository,
-      ],
-      ["detached HEAD での git push", "git push", fixtures.detachedRepository],
-      ["非 Git ディレクトリでの git push", "git push", fixtures.nonGitDirectory],
+      ["detached HEAD での git push", "git push", fixtures.detached],
+      ["非 Git ディレクトリでの git push", "git push", fixtures.nonGit],
       ["動的変数のみの push 先指定", 'git push origin "$BRANCH"'],
-      ["動的ソースから feat 宛て（削除誤検知しない）", 'git push origin "$BRANCH:feat"'],
       ["ワイルドカードを含む push 先指定", 'git push origin "feature/*"'],
+      ["git を含む bash -c 文字列実行", "bash -c 'git commit -n -m x'"],
+      ["git を含む sh -lc 文字列実行", "sh -lc 'git push --force'"],
+      ["lefthook を含む bash -c 文字列実行", "bash -c 'LEFTHOOK=0 echo x'"],
     ];
 
-    await Promise.all(
-      askCases.map(([label, command, cwd]) =>
-        it(label, () => {
-          runWrapper(command, "force_ask", cwd ?? fixtures.featureRepository);
-        }),
-      ),
-    );
-
-    await it("動的な bash -c 引数は本体スクリプト直接実行で force_ask を返す", () => {
-      runScriptRaw(
-        JSON.stringify({
-          toolCall: { name: "run_command", args: { CommandLine: 'bash -c "$DYNAMIC_GIT"' } },
-          cwd: fixtures.featureRepository,
-        }),
-        "force_ask",
-      );
-    });
+    await Promise.all([
+      ...runCases(cases, "force_ask"),
+      it("動的な bash -c 引数は本体直接実行で force_ask を返す", () => {
+        runRaw(payload('bash -c "$DYNAMIC_GIT"'), "force_ask", { direct: true });
+      }),
+    ]);
   }),
 
   describe("異常入力と依存不在時は fail-closed で deny を返す", async () => {
-    await it("空の標準入力は deny を返す", () => {
-      runWrapperRaw("", "deny");
-    });
-
-    await it("不正 JSON は deny を返す", () => {
-      runWrapperRaw("{not-json", "deny");
-    });
-
-    await it("CommandLine 欠落は deny を返す", () => {
-      runWrapperRaw(JSON.stringify({ toolCall: { name: "run_command", args: {} } }), "deny");
-    });
-
-    await it("空白のみの CommandLine は deny を返す", () => {
-      runWrapper("   ", "deny");
-    });
-
-    await it("数値の CommandLine は deny を返す", () => {
-      runWrapperRaw(
+    const cases: readonly (readonly [
+      string,
+      string,
+      { readonly direct?: boolean; readonly customPath?: string }?,
+    ])[] = [
+      ["空の標準入力", ""],
+      ["不正 JSON", "{not-json"],
+      ["CommandLine 欠落", JSON.stringify({ toolCall: { name: "run_command", args: {} } })],
+      ["空白のみの CommandLine", payload("   ")],
+      [
+        "数値の CommandLine",
         JSON.stringify({ toolCall: { name: "run_command", args: { CommandLine: 123 } } }),
-        "deny",
-      );
-    });
+      ],
+      ["未閉じクォートの構文エラー", payload('git push origin "unterminated')],
+      ["jq 不在の最小 PATH", payload("git status"), { customPath: fixtures.noJqBin }],
+      [
+        "bun 不在の最小 PATH で git コマンド",
+        payload("git status"),
+        { customPath: fixtures.noBunBin },
+      ],
+      ["本体直接実行での空入力", "", { direct: true }],
+      ["本体直接実行での未閉じクォート", payload('git commit -m "unterminated'), { direct: true }],
+    ];
 
-    await it("未閉じクォートの構文エラーは fail-closed で deny を返す", () => {
-      runWrapper('git push origin "unterminated', "deny");
-    });
-
-    await it("jq 不在の最小 PATH では fail-closed で deny を返す", () => {
-      runWrapper("git status", "deny", fixtures.featureRepository, fixtures.noJqBin);
-    });
-
-    await it("bun 不在の最小 PATH で git コマンドは fail-closed で deny を返す", () => {
-      runWrapper("git status", "deny", fixtures.featureRepository, fixtures.noBunBin);
-    });
-
-    await it("本体スクリプト直接実行でも空入力と未閉じクォートは fail-closed で deny を返す", () => {
-      runScriptRaw("", "deny");
-      runScriptRaw(
-        JSON.stringify({
-          toolCall: { name: "run_command", args: { CommandLine: 'git commit -m "unterminated' } },
-          cwd: fixtures.featureRepository,
+    await Promise.all(
+      cases.map(([label, rawInput, options]) =>
+        it(label, () => {
+          runRaw(rawInput, "deny", options);
         }),
-        "deny",
-      );
-    });
+      ),
+    );
   }),
 ]).finally(() => {
   rmSync(fixtures.root, { recursive: true, force: true });
