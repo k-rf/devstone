@@ -161,12 +161,16 @@ await Promise.all([
         `git push origin feat && cd "${fixtures.main}"`,
       ],
       ["git や lefthook を含まない bash -c リテラル", "bash -c 'echo hello'"],
+      ["git や lefthook を含まない sh -c リテラル", "sh -c 'echo ok'"],
     ];
 
     await Promise.all([
       ...runCases(cases, "ask"),
       it("非 Git コマンド pnpm install は bun 不在でもファストパスで ask を返す", () => {
         runRaw(payload("pnpm install"), "ask", { customPath: fixtures.noBunBin });
+      }),
+      it("sh を含む一般単語コマンドは bun 不在でもファストパスで ask を返す", () => {
+        runRaw(payload("pnpm publish --dry-run"), "ask", { customPath: fixtures.noBunBin });
       }),
       it("run_command 以外のツール呼び出しは ask を返す", () => {
         runRaw(JSON.stringify({ toolCall: { name: "read_file", args: {} } }), "ask");
@@ -327,14 +331,12 @@ await Promise.all([
       ["git を含む bash -c 文字列実行", "bash -c 'git commit -n -m x'"],
       ["git を含む sh -lc 文字列実行", "sh -lc 'git push --force'"],
       ["lefthook を含む bash -c 文字列実行", "bash -c 'LEFTHOOK=0 echo x'"],
+      ["動的な bash -c 引数", 'bash -c "$CMD"'],
+      ["動的な sh -c 引数", 'sh -c "$SCRIPT"'],
+      ["フルパス /bin/bash の動的 -c 引数", '/bin/bash -c "$CMD"'],
     ];
 
-    await Promise.all([
-      ...runCases(cases, "force_ask"),
-      it("動的な bash -c 引数は本体直接実行で force_ask を返す", () => {
-        runRaw(payload('bash -c "$DYNAMIC_GIT"'), "force_ask", { direct: true });
-      }),
-    ]);
+    await Promise.all(runCases(cases, "force_ask"));
   }),
 
   describe("異常入力と依存不在時は fail-closed で deny を返す", async () => {

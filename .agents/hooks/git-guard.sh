@@ -11,7 +11,8 @@ tool_name=$(printf '%s' "$input" | jq -r 'if (.toolCall | type) == "object" and 
 command_line=$(printf '%s' "$input" | jq -er '.toolCall.args.CommandLine | strings | select(test("\\S"))' 2>/dev/null) || deny "CommandLine を解析できないため安全側でブロックしました。"
 
 lower=${command_line,,}
-[[ $lower != *"git"* && $lower != *"lefthook"* ]] && ask
+shell_pattern='(^|[^[:alnum:]_-])(ba|z|da)?sh([^[:alnum:]_-]|$)'
+[[ $lower != *"git"* && $lower != *"lefthook"* && ! $lower =~ $shell_pattern ]] && ask
 
 command -v bun >/dev/null 2>&1 || deny "bun コマンドが見つからないため安全側でブロックしました。"
 script_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd -P 2>/dev/null) || deny "フックの配置ディレクトリを特定できないため安全側でブロックしました。"
