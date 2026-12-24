@@ -132,6 +132,8 @@ await Promise.all([
       ["値付き短オプション -F とファイル名の密着表記", "git commit -F" + "note.txt"],
       ["オプション終端以降のファイル名", 'git commit -m "add" -- -new-file.txt'],
       ["-m 値に n を密着指定", "git commit -mn"],
+      ["commit -m 値の -n は誤検知しない", 'git commit -m "-n"'],
+      ["merge -m 値の --no-verify は誤検知しない", 'git merge -m "--no-verify" feat'],
       ["--no-edit オプション", "git commit --no-edit"],
       ["オプション終端以降の -n ファイル名", "git commit -- -n"],
       [
@@ -192,6 +194,9 @@ await Promise.all([
       ["クォート付き -n", 'git commit "-n" -m x'],
       ["セミコロン直前の -n", "git commit -m x -n; echo ok"],
       ["git am -n", "git am -n"],
+      ["git am -m -n", "git am -m -n patch.mbox"],
+      ["git am -mn 結合", "git am -mn patch.mbox"],
+      ["git rebase -m --no-verify", "git rebase -m --no-verify main"],
       ["LEFTHOOK=0 前置", "LEFTHOOK=0 git commit -m x"],
       ["LEFTHOOK=false 前置", "LEFTHOOK=false git commit -m x"],
       ["LEFTHOOK= 空文字無効化", "LEFTHOOK= git commit -m x"],

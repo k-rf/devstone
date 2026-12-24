@@ -32,14 +32,21 @@ const flag = (short: string, type: "boolean" | "string" = "string") => ({
   type: type,
   short: short,
 });
-const COMMON_OPTIONS: Readonly<ParseArgsOptionsConfig> = { message: flag("m"), file: flag("F") };
+const MESSAGE_OPTIONS: Readonly<ParseArgsOptionsConfig> = { message: flag("m"), file: flag("F") };
+const AM_OPTIONS: Readonly<ParseArgsOptionsConfig> = { "no-verify": flag("n", "boolean") };
 const COMMIT_OPTIONS: Readonly<ParseArgsOptionsConfig> = {
-  ...COMMON_OPTIONS,
-  "no-verify": flag("n", "boolean"),
+  ...MESSAGE_OPTIONS,
+  ...AM_OPTIONS,
   "reuse-message": flag("C"),
   "reedit-message": flag("c"),
   template: flag("t"),
 };
+const SUBCOMMAND_OPTIONS: ReadonlyMap<string, Readonly<ParseArgsOptionsConfig>> = new Map([
+  ["commit", COMMIT_OPTIONS],
+  ["am", AM_OPTIONS],
+  ["merge", MESSAGE_OPTIONS],
+  ["tag", MESSAGE_OPTIONS],
+]);
 const PUSH_OPTIONS: Readonly<ParseArgsOptionsConfig> = {
   force: flag("f", "boolean"),
   delete: flag("d", "boolean"),
@@ -214,7 +221,7 @@ const checkGit = (words: readonly WordInfo[], state: State): GuardDecision => {
   if (subcommand === "push") {
     return higher(nextState.decision, checkGitPush(rest, nextState));
   }
-  const options = subcommand === "commit" || subcommand === "am" ? COMMIT_OPTIONS : COMMON_OPTIONS;
+  const options = SUBCOMMAND_OPTIONS.get(subcommand) ?? {};
   const hasBypass = parseGit(rest, options).tokens.some(
     (token) => token.kind === "option" && token.name === "no-verify",
   );
