@@ -287,6 +287,13 @@ await Promise.all([
           workspacePaths: [fixtures.main],
         }),
       ],
+      [
+        "toolCall.name が空文字でも危険コマンドはスキップせず deny を返す",
+        JSON.stringify({
+          toolCall: { name: "", args: { CommandLine: "git push --force" } },
+          cwd: fixtures.feature,
+        }),
+      ],
     ];
 
     await Promise.all([

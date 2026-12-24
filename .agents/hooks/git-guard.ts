@@ -306,7 +306,11 @@ const run = (): GuardDecision => {
   if (!toolCall) {
     return deny("入力 JSON を解析できません。");
   }
-  if (typeof toolCall["name"] === "string" && toolCall["name"] !== "run_command") {
+  if (
+    typeof toolCall["name"] === "string" &&
+    toolCall["name"].length > 0 &&
+    toolCall["name"] !== "run_command"
+  ) {
     return ASK;
   }
   const commandLine = isRecord(toolCall["args"]) ? toolCall["args"]["CommandLine"] : undefined;
