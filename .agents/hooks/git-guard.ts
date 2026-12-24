@@ -96,8 +96,7 @@ const checkAssign = (node: Readonly<Record<string, unknown>>, state: State): Sta
   const value = isRecord(node["value"]) ? evalWord(node["value"]) : undefined;
   const text = value ? value.text.toLowerCase() : "";
   if (key === "lefthook") {
-    const disabled =
-      !value || (!value.isDynamic && (text === "" || text === "0" || text === "false"));
+    const disabled = !value || value.isDynamic || text === "" || text === "0" || text === "false";
     return merge(state, disabled ? deny(HOOK_DENY) : ASK);
   }
   if (key === "lefthook_exclude" && value && (value.isDynamic || text !== "")) {

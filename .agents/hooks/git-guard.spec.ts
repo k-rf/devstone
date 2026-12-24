@@ -195,6 +195,8 @@ await Promise.all([
       ["LEFTHOOK=0 前置", "LEFTHOOK=0 git commit -m x"],
       ["LEFTHOOK=false 前置", "LEFTHOOK=false git commit -m x"],
       ["LEFTHOOK= 空文字無効化", "LEFTHOOK= git commit -m x"],
+      ["LEFTHOOK への動的変数代入", "LEFTHOOK=$X git commit -m x"],
+      ["LEFTHOOK へのコマンド置換代入", "LEFTHOOK=$(echo 0) git commit -m x"],
       ["export LEFTHOOK=false", "export LEFTHOOK=false; git commit -m x"],
       ["LEFTHOOK_EXCLUDE 前置", "LEFTHOOK_EXCLUDE=lint-staged git commit -m x"],
       ["export LEFTHOOK_EXCLUDE", "export LEFTHOOK_EXCLUDE=all"],
