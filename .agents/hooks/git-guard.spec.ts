@@ -76,7 +76,7 @@ const assertOutput = (
   stderr: string,
   status: number | null,
   expected: ExpectedDecision,
-): void => {
+): HookResponse => {
   assert.equal(status, 0, `expected exit code 0, got ${String(status)} (stderr=${stderr})`);
   assert.equal(stderr, "", `expected empty stderr, got: ${stderr}`);
   assert.equal(stdout.trimEnd().split("\n").length, 1, `expected single-line JSON: ${stdout}`);
@@ -87,6 +87,7 @@ const assertOutput = (
   } else {
     assert.ok(typeof parsed.reason === "string" && parsed.reason.length > 0);
   }
+  return parsed;
 };
 
 const payload = (commandLine: string, cwd: string = fixtures.feature): string =>
@@ -99,7 +100,7 @@ const runRaw = (
   rawInput: string,
   expected: ExpectedDecision,
   options: { readonly direct?: boolean; readonly customPath?: string } = {},
-): void => {
+): HookResponse => {
   const binary = options.direct ? BUN_BIN : BASH_BIN;
   const target = options.direct ? HOOK_SCRIPT : HOOK_WRAPPER;
   const environment =
@@ -109,7 +110,7 @@ const runRaw = (
     encoding: "utf8",
     env: environment,
   });
-  assertOutput(result.stdout, result.stderr, result.status, expected);
+  return assertOutput(result.stdout, result.stderr, result.status, expected);
 };
 
 const runCases = (
@@ -177,6 +178,16 @@ await Promise.all([
       }),
       it("run_command 以外のツール呼び出しは ask を返す", () => {
         runRaw(JSON.stringify({ toolCall: { name: "read_file", args: {} } }), "ask");
+      }),
+      it("cwd が空文字でも workspacePaths[0] が feature リポジトリなら ask を返す", () => {
+        runRaw(
+          JSON.stringify({
+            toolCall: { name: "run_command", args: { CommandLine: "git push -u origin HEAD" } },
+            cwd: "",
+            workspacePaths: [fixtures.feature],
+          }),
+          "ask",
+        );
       }),
     ]);
   }),
@@ -280,14 +291,6 @@ await Promise.all([
         payload("git push", path.join(fixtures.root, "missing-directory")),
       ],
       [
-        "cwd が空文字でも workspacePaths[0] が main リポジトリ",
-        JSON.stringify({
-          toolCall: { name: "run_command", args: { CommandLine: "git push" } },
-          cwd: "",
-          workspacePaths: [fixtures.main],
-        }),
-      ],
-      [
         "toolCall.name が空文字でも危険コマンドはスキップせず deny を返す",
         JSON.stringify({
           toolCall: { name: "", args: { CommandLine: "git push --force" } },
@@ -303,6 +306,17 @@ await Promise.all([
           runRaw(rawInput, "deny");
         }),
       ),
+      it("cwd が空文字でも workspacePaths[0] が main リポジトリなら保護ブランチ理由で deny を返す", () => {
+        const response = runRaw(
+          JSON.stringify({
+            toolCall: { name: "run_command", args: { CommandLine: "git push" } },
+            cwd: "",
+            workspacePaths: [fixtures.main],
+          }),
+          "deny",
+        );
+        assert.match(response.reason ?? "", /保護ブランチ \(main\)/u);
+      }),
     ]);
   }),
 
