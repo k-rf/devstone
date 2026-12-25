@@ -20,7 +20,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "./hooks/git-guard.sh",
+            "command": "bun hooks/git-guard.ts",
             "timeout": 10
           }
         ]
