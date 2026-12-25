@@ -19,9 +19,8 @@
     "lint:spell": "cspell --config .vscode/cspell.json --no-progress --dot --gitignore \"**/*\"",
     "lint:secret": "secretlint \"**/*\"",
     "knip": "knip",
-    "test:hooks": "node --test '.agents/hooks/**/*.spec.ts'",
     "test:cov": "moon run configs-vitest:coverage-report",
-    "check:all": "moon r :format && moon r :typecheck && moon r :lint && pnpm run lint:md && pnpm run lint:spell && pnpm run lint:secret && moon r :knip && pnpm run test:hooks && pnpm run test:cov",
+    "check:all": "moon r :format && moon r :typecheck && moon r :lint && pnpm run lint:md && pnpm run lint:spell && pnpm run lint:secret && moon r :knip && pnpm run test:cov",
     "build:easel": "docker build -t devstone/easel:latest -f apps/easel/Dockerfile ."
   },
   "devDependencies": {
@@ -41,7 +40,6 @@
     "oxfmt": "0.53.0",
     "rimraf": "6.1.3",
     "secretlint": "14.1.0",
-    "sh-syntax": "0.8.7",
     "typescript": "7.0.2"
   },
   "engines": {
