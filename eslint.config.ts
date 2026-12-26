@@ -43,6 +43,12 @@ const config = defineConfig(
   node,
   sonarjs,
   unicorn,
+  {
+    files: ["scripts/**/*.ts"],
+    settings: {
+      "import-x/core-modules": ["bun:test"],
+    },
+  },
 );
 
 export default config;
