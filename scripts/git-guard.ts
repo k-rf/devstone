@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { parseArgs, type ParseArgsOptionsConfig } from "node:util";
 
 interface Decision {
@@ -17,6 +18,7 @@ interface TokenPart {
   readonly end: number;
 }
 type Tokens = readonly string[];
+type BranchResolver = (directory?: string) => string;
 
 const ASK: Decision = { decision: "ask" };
 const RANK = { ask: 0, force_ask: 1, deny: 2 } as const;
@@ -27,6 +29,8 @@ const HOOKS_PATH = "core.hooksPath".toLowerCase();
 const HOOK_DENY = "フック回避の Git 操作は禁止されています。";
 const PUSH_DENY = "破壊的または保護ブランチへの git push は禁止されています。";
 const PUSH_ASK = "確認が必要な git push オプションまたは送信先ブランチ不明です。";
+const PIECE_PATTERN = /'[^']*'|"(\\.|[^"\\])*"|\\.|[&|;\n]+|[^\s"'&|;\\]+/gu;
+const REDIRECT_PATTERN = /^(?:\d*>&[\d-]+|(?:\d*|&)>>?\S*)$/u;
 const flag = (key: string, type: "boolean" | "string" = "string") => ({ type: type, short: key });
 const MESSAGE: Readonly<ParseArgsOptionsConfig> = { message: flag("m"), file: flag("F") };
 const PUSH_OPTIONS: Readonly<ParseArgsOptionsConfig> = {
@@ -51,9 +55,6 @@ const isRecord = (value: unknown): value is Readonly<Record<string, unknown>> =>
   typeof value === "object" && Boolean(value) && !Array.isArray(value);
 const parseGit = (tokens: Tokens, options: Readonly<ParseArgsOptionsConfig>) =>
   parseArgs({ args: [...tokens], options: options, strict: false, allowPositionals: true });
-
-const PIECE_PATTERN = /'[^']*'|"(\\.|[^"\\])*"|\\.|[&|;\n]+|[^\s"'&|;\\]+/gu;
-const REDIRECT_PATTERN = /^(?:\d*>&[\d-]+|(?:\d*|&)>>?\S*)$/u;
 
 const unquotePiece = (piece: string): string => {
   if (piece.startsWith("'")) {
@@ -136,7 +137,7 @@ const splitGit = (tokens: Tokens, index = 0): readonly [Tokens, string | undefin
   return splitGit(tokens, index + step);
 };
 
-const readBranch = (directory?: string): string => {
+const readBranch: BranchResolver = (directory) => {
   const git = (process.env["PATH"] ?? "")
     .split(path.delimiter)
     .map((entry) => path.join(entry, "git"))
@@ -153,7 +154,12 @@ const readBranch = (directory?: string): string => {
   }
 };
 
-const checkPush = (tokens: Tokens, changed: boolean, directory?: string): Decision => {
+const checkPush = (
+  tokens: Tokens,
+  changed: boolean,
+  directory: string | undefined,
+  resolveBranch: BranchResolver,
+): Decision => {
   const { values, positionals } = parseGit(tokens, PUSH_OPTIONS);
   const flags = Object.keys(values);
   const specs = "repo" in values ? positionals : positionals.slice(1);
@@ -174,7 +180,7 @@ const checkPush = (tokens: Tokens, changed: boolean, directory?: string): Decisi
   if (flags.includes("tags") && specs.length === 0) {
     return needsAsk ? forceAsk(PUSH_ASK) : ASK;
   }
-  const branch = changed ? "" : readBranch(directory);
+  const branch = changed ? "" : resolveBranch(directory);
   if (PROTECTED.has(branch)) {
     return deny(`保護ブランチ (${branch}) からの git push は禁止されています。`);
   }
@@ -190,7 +196,12 @@ const checkConfig = (tokens: Tokens): Decision => {
   return key?.toLowerCase() === HOOKS_PATH && value !== undefined ? deny(HOOK_DENY) : ASK;
 };
 
-const checkGit = (tokens: Tokens, changed: boolean, directory?: string): Decision => {
+const checkGit = (
+  tokens: Tokens,
+  changed: boolean,
+  directory: string | undefined,
+  resolveBranch: BranchResolver,
+): Decision => {
   const [globals, subcommand, rest] = splitGit(tokens);
   if (
     globals.some(
@@ -204,7 +215,7 @@ const checkGit = (tokens: Tokens, changed: boolean, directory?: string): Decisio
   }
   const moved = changed || globals.some((token) => /^-(?:C|-git-dir|-work-tree)/u.test(token));
   if (subcommand === "push") {
-    return checkPush(rest, moved, directory);
+    return checkPush(rest, moved, directory, resolveBranch);
   }
   if (subcommand === "config") {
     return checkConfig(rest);
@@ -217,44 +228,56 @@ const checkGit = (tokens: Tokens, changed: boolean, directory?: string): Decisio
     : ASK;
 };
 
-const run = (): Decision => {
-  const input: unknown = JSON.parse(readFileSync(0, "utf8"));
-  if (!isRecord(input) || !isRecord(input["toolCall"])) {
-    return deny("入力 JSON を解析できません。");
+export const evaluateCommand = (
+  rawInput: string,
+  resolveBranch: BranchResolver = readBranch,
+): Decision => {
+  try {
+    const input: unknown = JSON.parse(rawInput);
+    if (!isRecord(input) || !isRecord(input["toolCall"])) {
+      return deny("入力 JSON を解析できません。");
+    }
+    const call = input["toolCall"];
+    if (typeof call["name"] === "string" && call["name"] !== "" && call["name"] !== "run_command") {
+      return ASK;
+    }
+    const commandLine = isRecord(call["args"]) ? call["args"]["CommandLine"] : undefined;
+    if (typeof commandLine !== "string" || commandLine.trim() === "") {
+      return deny("CommandLine を解析できません。");
+    }
+    const paths = Array.isArray(input["workspacePaths"]) ? input["workspacePaths"] : [];
+    const directory = [input["cwd"], paths[0]].find(
+      (item): item is string => typeof item === "string" && item.length > 0,
+    );
+    return splitCommands(commandLine).reduce<State>(
+      (state, segment) => {
+        if (segment[0] === "export") {
+          return checkAssignments(segment.slice(1), state);
+        }
+        const index = segment.findIndex((token) => !/^[A-Za-z_]\w*=/u.test(token));
+        const assigned = checkAssignments(index === -1 ? segment : segment.slice(0, index), state);
+        const command = index === -1 ? "" : path.basename(segment[index] ?? "");
+        if (command === "cd") {
+          return merge(assigned, ASK, true);
+        }
+        return command === "git"
+          ? merge(
+              assigned,
+              checkGit(segment.slice(index + 1), assigned.changed, directory, resolveBranch),
+            )
+          : assigned;
+      },
+      { decision: ASK, changed: false },
+    ).decision;
+  } catch {
+    return deny("コマンドの解析に失敗しました。");
   }
-  const call = input["toolCall"];
-  if (typeof call["name"] === "string" && call["name"] !== "" && call["name"] !== "run_command") {
-    return ASK;
-  }
-  const commandLine = isRecord(call["args"]) ? call["args"]["CommandLine"] : undefined;
-  if (typeof commandLine !== "string" || commandLine.trim() === "") {
-    return deny("CommandLine を解析できません。");
-  }
-  const paths = Array.isArray(input["workspacePaths"]) ? input["workspacePaths"] : [];
-  const directory = [input["cwd"], paths[0]].find(
-    (item): item is string => typeof item === "string" && item.length > 0,
-  );
-  return splitCommands(commandLine).reduce<State>(
-    (state, segment) => {
-      if (segment[0] === "export") {
-        return checkAssignments(segment.slice(1), state);
-      }
-      const index = segment.findIndex((token) => !/^[A-Za-z_]\w*=/u.test(token));
-      const assigned = checkAssignments(index === -1 ? segment : segment.slice(0, index), state);
-      const command = index === -1 ? "" : path.basename(segment[index] ?? "");
-      if (command === "cd") {
-        return merge(assigned, ASK, true);
-      }
-      return command === "git"
-        ? merge(assigned, checkGit(segment.slice(index + 1), assigned.changed, directory))
-        : assigned;
-    },
-    { decision: ASK, changed: false },
-  ).decision;
 };
 
-try {
-  process.stdout.write(`${JSON.stringify(run())}\n`);
-} catch {
-  process.stdout.write(`${JSON.stringify(deny("コマンドの解析に失敗しました。"))}\n`);
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  try {
+    process.stdout.write(`${JSON.stringify(evaluateCommand(readFileSync(0, "utf8")))}\n`);
+  } catch {
+    process.stdout.write(`${JSON.stringify(deny("コマンドの解析に失敗しました。"))}\n`);
+  }
 }

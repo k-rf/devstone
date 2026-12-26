@@ -6,7 +6,7 @@ const config: KnipConfig = {
   lefthook: false,
   workspaces: {
     ".": {
-      entry: [".agents/hooks/git-guard.ts"],
+      entry: ["scripts/git-guard.ts", "scripts/**/*.spec.ts"],
     },
     "apps/agent-analytics": {
       entry: ["src/main.ts"],

@@ -3,7 +3,7 @@
   "compilerOptions": {
     "customConditions": ["dev"]
   },
-  "include": ["*.ts", ".gemini/**/*.ts", ".agents/**/*.ts"],
+  "include": ["*.ts", ".gemini/**/*.ts", "scripts/**/*.ts"],
   "references": [
     {
       "path": "./apps/agent-analytics"
