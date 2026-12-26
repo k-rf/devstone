@@ -21,6 +21,7 @@ type Tokens = readonly string[];
 const ASK: Decision = { decision: "ask" };
 const RANK = { ask: 0, force_ask: 1, deny: 2 } as const;
 const PROTECTED = new Set(["main", "master"]);
+const HOOK_COMMANDS = new Set(["commit", "merge", "am", "cherry-pick", "rebase", "revert"]);
 const CONFIG_READ_FLAGS = new Set(["get", "get-all", "get-regexp", "list", "unset", "unset-all"]);
 const HOOKS_PATH = "core.hooksPath".toLowerCase();
 const HOOK_DENY = "フック回避の Git 操作は禁止されています。";
@@ -38,7 +39,6 @@ const OPTIONS = new Map<string, Readonly<ParseArgsOptionsConfig>>([
   ["commit", { ...MESSAGE, "no-verify": flag("n", "boolean") }],
   ["am", { "no-verify": flag("n", "boolean") }],
   ["merge", MESSAGE],
-  ["tag", MESSAGE],
 ]);
 
 const deny = (reason: string): Decision => ({ decision: "deny", reason: reason });
@@ -208,6 +208,9 @@ const checkGit = (tokens: Tokens, changed: boolean, directory?: string): Decisio
   }
   if (subcommand === "config") {
     return checkConfig(rest);
+  }
+  if (!HOOK_COMMANDS.has(subcommand)) {
+    return ASK;
   }
   return "no-verify" in parseGit(rest, OPTIONS.get(subcommand) ?? {}).values
     ? deny(HOOK_DENY)
