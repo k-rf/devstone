@@ -21,6 +21,8 @@ type Tokens = readonly string[];
 const ASK: Decision = { decision: "ask" };
 const RANK = { ask: 0, force_ask: 1, deny: 2 } as const;
 const PROTECTED = new Set(["main", "master"]);
+const CONFIG_READ_FLAGS = new Set(["get", "get-all", "get-regexp", "list", "unset", "unset-all"]);
+const HOOKS_PATH = "core.hooksPath".toLowerCase();
 const HOOK_DENY = "フック回避の Git 操作は禁止されています。";
 const PUSH_DENY = "破壊的または保護ブランチへの git push は禁止されています。";
 const PUSH_ASK = "確認が必要な git push オプションまたは送信先ブランチ不明です。";
@@ -179,10 +181,22 @@ const checkPush = (tokens: Tokens, changed: boolean, directory?: string): Decisi
   return needsAsk || branch === "" ? forceAsk(PUSH_ASK) : ASK;
 };
 
+const checkConfig = (tokens: Tokens): Decision => {
+  const { values, positionals } = parseGit(tokens, { list: flag("l", "boolean"), file: flag("f") });
+  if (Object.keys(values).some((name) => CONFIG_READ_FLAGS.has(name))) {
+    return ASK;
+  }
+  const [key, value] = positionals[0] === "set" ? positionals.slice(1) : positionals;
+  return key?.toLowerCase() === HOOKS_PATH && value !== undefined ? deny(HOOK_DENY) : ASK;
+};
+
 const checkGit = (tokens: Tokens, changed: boolean, directory?: string): Decision => {
   const [globals, subcommand, rest] = splitGit(tokens);
-  const hooksKey = "core.hooks" + "path";
-  if (globals.some((token) => token.toLowerCase().replace(/^-c/u, "").split("=")[0] === hooksKey)) {
+  if (
+    globals.some(
+      (token) => token.toLowerCase().replace(/^-c/u, "").split("=")[0]?.trim() === HOOKS_PATH,
+    )
+  ) {
     return deny(HOOK_DENY);
   }
   if (!subcommand) {
@@ -191,6 +205,9 @@ const checkGit = (tokens: Tokens, changed: boolean, directory?: string): Decisio
   const moved = changed || globals.some((token) => /^-(?:C|-git-dir|-work-tree)/u.test(token));
   if (subcommand === "push") {
     return checkPush(rest, moved, directory);
+  }
+  if (subcommand === "config") {
+    return checkConfig(rest);
   }
   return "no-verify" in parseGit(rest, OPTIONS.get(subcommand) ?? {}).values
     ? deny(HOOK_DENY)
