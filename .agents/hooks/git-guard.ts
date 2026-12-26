@@ -11,6 +11,11 @@ interface State {
   readonly decision: Decision;
   readonly changed: boolean;
 }
+interface TokenPart {
+  readonly text: string;
+  readonly raw: string;
+  readonly end: number;
+}
 type Tokens = readonly string[];
 
 const ASK: Decision = { decision: "ask" };
@@ -45,6 +50,19 @@ const isRecord = (value: unknown): value is Readonly<Record<string, unknown>> =>
 const parseGit = (tokens: Tokens, options: Readonly<ParseArgsOptionsConfig>) =>
   parseArgs({ args: [...tokens], options: options, strict: false, allowPositionals: true });
 
+const PIECE_PATTERN = /'[^']*'|"(\\.|[^"\\])*"|\\.|[&|;\n]+|[^\s"'&|;\\]+/gu;
+const REDIRECT_PATTERN = /^(?:\d*>&[\d-]+|(?:\d*|&)>>?\S*)$/u;
+
+const unquotePiece = (piece: string): string => {
+  if (piece.startsWith("'")) {
+    return piece.slice(1, -1);
+  }
+  if (piece.startsWith('"')) {
+    return piece.slice(1, -1).replaceAll(/\\(["\\$`])/gu, "$1");
+  }
+  return piece.startsWith("\\") ? piece.slice(1) : piece;
+};
+
 const splitCommands = (text: string): readonly Tokens[] => {
   const body = text
     .split("\n")
@@ -55,13 +73,32 @@ const splitCommands = (text: string): readonly Tokens[] => {
           : [output, line.trim() === end ? undefined : end],
       ["", undefined],
     )[0];
-  return [...body.matchAll(/[&|;\n]+|'[^']*'|"[^"]*"|[^\s&|;]+/gu)]
-    .reduce<readonly Tokens[]>(
-      (list, [token]) =>
-        /^[&|;\n]+$/u.test(token)
-          ? [...list, []]
-          : [...list.slice(0, -1), [...(list.at(-1) ?? []), token.replaceAll(/['"]/gu, "")]],
+  return [...body.matchAll(PIECE_PATTERN)]
+    .reduce<readonly (readonly TokenPart[])[]>(
+      (segments, match) => {
+        const piece = match[0];
+        const index = match.index;
+        const end = index + piece.length;
+        const isRedirectAmp = piece === "&" && (body[index - 1] === ">" || body[end] === ">");
+        if (/^[&|;\n]+$/u.test(piece) && !isRedirectAmp) {
+          return [...segments, []];
+        }
+        const segment = segments.at(-1) ?? [];
+        const previous = segment.at(-1);
+        const value = unquotePiece(piece);
+        const nextSegment =
+          previous?.end === index
+            ? [
+                ...segment.slice(0, -1),
+                { text: previous.text + value, raw: previous.raw + piece, end: end },
+              ]
+            : [...segment, { text: value, raw: piece, end: end }];
+        return [...segments.slice(0, -1), nextSegment];
+      },
       [[]],
+    )
+    .map((segment) =>
+      segment.filter((token) => !REDIRECT_PATTERN.test(token.raw)).map((token) => token.text),
     )
     .filter((segment) => segment.length > 0);
 };
