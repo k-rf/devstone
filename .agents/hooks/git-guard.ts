@@ -63,13 +63,21 @@ const unquotePiece = (piece: string): string => {
   return piece.startsWith("\\") ? piece.slice(1) : piece;
 };
 
+const findHereMarker = (line: string): string | undefined => {
+  const unquoted = line.replaceAll(/'[^']*'|"(?:\\.|[^"\\])*"/gu, (match, offset: number) =>
+    /(?<!<)<<-?\s*$/u.test(line.slice(0, offset)) ? match : "",
+  );
+  const marker = /(?<!<)<<(?!<)-?\s*([^\s;&|()<>]+)/u.exec(unquoted)?.[1];
+  return marker ? marker.replaceAll(/['"\\]/gu, "") || undefined : undefined;
+};
+
 const splitCommands = (text: string): readonly Tokens[] => {
   const body = text
     .split("\n")
     .reduce<readonly [string, string | undefined]>(
       ([output, end], line) =>
         end === undefined
-          ? [`${output}\n${line}`, /<<-?\s*['"]?(\w+)['"]?/u.exec(line)?.[1]]
+          ? [`${output}\n${line}`, findHereMarker(line)]
           : [output, line.trim() === end ? undefined : end],
       ["", undefined],
     )[0];
