@@ -4,21 +4,11 @@ import path from "node:path";
 
 import { evaluateCommand } from "./git-guard";
 
-const FEATURE_DIR = "/repo/feature";
-const MAIN_DIR = "/repo/main";
 const AGENTS_DIR = path.resolve(import.meta.dirname, "../.agents");
 
-const resolveMockBranch = (directory?: string): string => {
-  if (directory === MAIN_DIR) {
-    return "main";
-  }
-  return directory === FEATURE_DIR ? "feature/DEV-14/git-guard-hook" : "";
-};
-
-const payload = (commandLine: string, cwd: string = FEATURE_DIR): string =>
+const payload = (commandLine: string): string =>
   JSON.stringify({
     toolCall: { name: "run_command", args: { CommandLine: commandLine } },
-    cwd: cwd,
   });
 
 const runCli = (rawInput: string) =>
@@ -60,27 +50,13 @@ describe("正常系コマンドは ask を返す", () => {
 
   cases.map(([label, command]) => {
     it(label, () => {
-      expect(evaluateCommand(payload(command), resolveMockBranch)).toEqual({ decision: "ask" });
+      expect(evaluateCommand(command)).toEqual({ decision: "ask" });
     });
-  });
-
-  it("run_command 以外のツール呼び出しは ask を返す", () => {
-    const raw = JSON.stringify({ toolCall: { name: "read_file", args: {} } });
-    expect(evaluateCommand(raw, resolveMockBranch)).toEqual({ decision: "ask" });
-  });
-
-  it("cwd が空でも workspacePaths[0] が feature なら ask を返す", () => {
-    const raw = JSON.stringify({
-      toolCall: { name: "run_command", args: { CommandLine: "git push -u origin HEAD" } },
-      cwd: "",
-      workspacePaths: [FEATURE_DIR],
-    });
-    expect(evaluateCommand(raw, resolveMockBranch)).toEqual({ decision: "ask" });
   });
 });
 
-describe("フック回避・破壊的 push・保護ブランチ・異常入力は deny を返す", () => {
-  const cases: readonly (readonly [string, string, string?])[] = [
+describe("フック回避・破壊的 push・保護ブランチ宛ては deny を返す", () => {
+  const cases: readonly (readonly [string, string])[] = [
     ["LEFTHOOK=0 前置", 'LEFTHOOK=0 git commit -m "x"'],
     ["LEFTHOOK=false 前置", 'LEFTHOOK=false git commit -m "x"'],
     ["LEFTHOOK= 空文字無効化", 'LEFTHOOK= git commit -m "x"'],
@@ -123,64 +99,29 @@ describe("フック回避・破壊的 push・保護ブランチ・異常入力�
     ["先頭 : の削除仕様", "git push origin :feat"],
     ["保護ブランチ main 宛て", "git push origin main"],
     ["保護ブランチ HEAD:refs/heads/master 宛て", "git push origin HEAD:refs/heads/master"],
-    ["main ブランチ上での git push", "git push", MAIN_DIR],
-    ["main 上で --force-with-lease より deny 優先", "git push --force-with-lease", MAIN_DIR],
+    ["-f と --force-with-lease 併用時は deny 優先", "git push -f --force-with-lease"],
   ];
 
-  cases.map(([label, command, cwd]) => {
+  cases.map(([label, command]) => {
     it(label, () => {
-      const result = evaluateCommand(payload(command, cwd), resolveMockBranch);
+      const result = evaluateCommand(command);
       expect(result.decision).toBe("deny");
       expect(result.reason).toBeTruthy();
     });
   });
-
-  it("cwd が空でも workspacePaths[0] が main なら保護ブランチ理由で deny を返す", () => {
-    const raw = JSON.stringify({
-      toolCall: { name: "run_command", args: { CommandLine: "git push" } },
-      cwd: "",
-      workspacePaths: [MAIN_DIR],
-    });
-    const result = evaluateCommand(raw, resolveMockBranch);
-    expect(result.decision).toBe("deny");
-    expect(result.reason).toContain("保護ブランチ (main)");
-  });
-
-  it("toolCall.name が空文字でも危険コマンドは deny を返す", () => {
-    const raw = JSON.stringify({
-      toolCall: { name: "", args: { CommandLine: "git push --force" } },
-      cwd: FEATURE_DIR,
-    });
-    expect(evaluateCommand(raw, resolveMockBranch).decision).toBe("deny");
-  });
-
-  it("不正 JSON や欠落入力は fail-closed で deny を返す", () => {
-    expect(evaluateCommand("", resolveMockBranch).decision).toBe("deny");
-    expect(evaluateCommand("{not-json", resolveMockBranch).decision).toBe("deny");
-    expect(
-      evaluateCommand(
-        JSON.stringify({ toolCall: { name: "run_command", args: {} } }),
-        resolveMockBranch,
-      ).decision,
-    ).toBe("deny");
-  });
 });
 
-describe("要確認オプションや送信先不明の git push は force_ask を返す", () => {
-  const cases: readonly (readonly [string, string, string?])[] = [
+describe("要確認オプション付きの git push は force_ask を返す", () => {
+  const cases: readonly (readonly [string, string])[] = [
     ["--force-with-lease", "git push --force-with-lease origin feat"],
     ["--force-if-includes", "git push --force-if-includes origin feat"],
     ["--all", "git push --all"],
     ["--branches", "git push --branches"],
-    ["先行 cd による作業ディレクトリ切替", `cd "${MAIN_DIR}" && git push`],
-    ["git -C による別リポジトリ切替", `git -C "${MAIN_DIR}" push`],
-    ["--git-dir によるリポジトリ切替", `git --git-dir="${MAIN_DIR}/.git" push`],
-    ["ブランチ取得不能（detached HEAD / 非 Git）", "git push", "/repo/unknown"],
   ];
 
-  cases.map(([label, command, cwd]) => {
+  cases.map(([label, command]) => {
     it(label, () => {
-      const result = evaluateCommand(payload(command, cwd), resolveMockBranch);
+      const result = evaluateCommand(command);
       expect(result.decision).toBe("force_ask");
       expect(result.reason).toBeTruthy();
     });
@@ -188,11 +129,15 @@ describe("要確認オプションや送信先不明の git push は force_ask �
 });
 
 describe("CLI 直接起動で単一行 JSON を返す", () => {
-  it("通常コマンドと危険コマンドと不正 JSON で期待通りの終了コード 0 JSON を返す", () => {
+  it("通常コマンドと危険コマンドと不正 JSON と対象外ツールで期待通りの終了コード 0 JSON を返す", () => {
     const normal = runCli(payload("pnpm install"));
     expect(normal.status).toBe(0);
     expect(normal.stderr).toBe("");
     expect(normal.stdout.trim()).toBe('{"decision":"ask"}');
+
+    const otherTool = runCli(JSON.stringify({ toolCall: { name: "read_file", args: {} } }));
+    expect(otherTool.status).toBe(0);
+    expect(otherTool.stdout.trim()).toBe('{"decision":"ask"}');
 
     const blocked = runCli(payload("git push --force"));
     expect(blocked.status).toBe(0);
