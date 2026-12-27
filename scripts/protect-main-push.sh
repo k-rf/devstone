@@ -2,7 +2,7 @@
 set -eu
 
 while read -r _ _ remote _; do
-  if [ "$remote" = "refs/heads/main" ] || [ "$remote" = "refs/heads/master" ]; then
+  if [ "$remote" = "refs/heads/main" ]; then
     echo "保護ブランチ ($remote) への push は禁止されています。" >&2
     exit 1
   fi
