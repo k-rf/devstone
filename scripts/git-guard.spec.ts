@@ -38,7 +38,10 @@ describe("正常系・gh stack・rebase は ask を返す", () => {
       input: "gh pr create --body \"$(cat <<'EOF'\ngit push --force\nEOF\n)\"",
     },
     { case: "読み取り系の git grep --no-verify", input: "git grep --no-verify" },
-    { case: "git config --get での hooksPath 参照", input: "git config --get core.hooksPath" },
+    {
+      case: "&& 連結で後続コマンドに -f を含む通常 push",
+      input: "git push origin feat && rm -f tmp",
+    },
   ])("$case は ask を返す", ({ input }) => {
     expect(evaluateCommand(input)).toEqual({ decision: "ask" });
   });
