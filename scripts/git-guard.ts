@@ -9,70 +9,117 @@ interface Decision {
 
 const ASK: Decision = { decision: "ask" };
 const deny = (reason: string): Decision => ({ decision: "deny", reason: reason });
+
 const HOOK_DENY = "フック回避の Git 操作は禁止されています。";
-const PUSH_DENY = "破壊的または保護ブランチへの git push は禁止されています。";
+const PUSH_DENY = "破壊的な git push は禁止されています。";
+const PUSH_ASK = "確認が必要な git push オプションが含まれています。";
 
-const DENY_RULES: readonly (readonly [RegExp, string])[] = [
-  [/(?:^|[\s;&|])LEFTHOOK=(?:0|false|""|''|(?=$|[\s;&|]))/iu, HOOK_DENY],
-  [/(?:^|[\s;&|])LEFTHOOK_EXCLUDE=(?!""|'')[^\s;&|]+/iu, HOOK_DENY],
-  [/\bgit\b[^;&|\n]*\s-c[\s'"]*core\.hooksPath\b/iu, HOOK_DENY],
-  [
-    /\bgit\b[^;&|\n]*\bconfig\b(?![^;&|\n]*(?:--get|--list|\s-l\b|--unset))[^;&|\n]*\bcore\.hooksPath\s+\S/iu,
-    HOOK_DENY,
-  ],
-  [
-    /\bgit\b[^;&|\n]*\b(?:commit|merge|am|cherry-pick|rebase|revert|push)\b[^;&|\n]*--no-verify\b/u,
-    HOOK_DENY,
-  ],
-  [/\bgit\b[^;&|\n]*\b(?:commit|am)\b[^;&|\n]*\s-[a-lo-zA-Z]*n[a-zA-Z]*\b/u, HOOK_DENY],
-  [
-    /\bgit\b[^;&|\n]*\bpush\b[^;&|\n]*\s(?:--force(?![-\w])|--delete\b|--mirror\b|-[a-ceg-zA-Z]*[fd][a-zA-Z]*\b)/u,
-    PUSH_DENY,
-  ],
-  [/\bgit\b[^;&|\n]*\bpush\b[^;&|\n]*\s[+:][^\s;&|'"]+/u, PUSH_DENY],
-  [
-    /\bgit\b[^;&|\n]*\bpush\b[^;&|\n]*(?:\s|:)(?:refs\/heads\/)?(?:main|master)(?=$|[\s;&|])/u,
-    PUSH_DENY,
-  ],
-];
+const HOOKS_PATH_KEY = "core.hooksPath".toLowerCase();
+const OPTIONS_WITH_VALUE = new Set(["-C", "-c"]);
+const CONFIG_READ_FLAGS = new Set(["--get", "--get-all", "--list", "-l", "--unset"]);
+const HOOK_SUBCOMMANDS = new Set(["commit", "merge", "cherry-pick", "rebase", "revert", "push"]);
+const DENY_PUSH_FLAGS = new Set(["--force", "-f", "--delete", "-d", "--mirror"]);
+const ASK_PUSH_FLAGS = new Set(["--force-with-lease", "--force-if-includes"]);
 
-const FORCE_ASK_RULES: readonly (readonly [RegExp, string])[] = [
-  [
-    /\bgit\b[^;&|\n]*\bpush\b[^;&|\n]*\s--(?:force-with-lease|force-if-includes|all|branches)(?=$|[\s=;&|])/u,
-    "確認が必要な git push オプションが含まれています。",
-  ],
-];
+const stripTextLiterals = (command: string): string =>
+  command
+    .replaceAll(/<<-?[ \t]*['"]?(\w+)['"]?[ \t]*\n[\s\S]*?\n[ \t]*\1$/gmu, "")
+    .replaceAll(/'[^']*'/gu, "''")
+    .replaceAll(/"(?:\\.|[^"\\])*"/gu, '""');
+
+const splitCommands = (command: string): readonly (readonly string[])[] =>
+  stripTextLiterals(command)
+    .split(/(?:\r?\n|&&|\|\||[;|])/u)
+    .map((segment) => segment.trim().split(/\s+/u).filter(Boolean))
+    .filter((tokens) => tokens.length > 0);
+
+const extractGitTokens = (tokens: readonly string[]): readonly string[] | undefined => {
+  const commandIndex = tokens.findIndex((token) => !/^[A-Za-z_]\w*=/u.test(token));
+  return commandIndex !== -1 && tokens[commandIndex] === "git"
+    ? tokens.slice(commandIndex + 1)
+    : undefined;
+};
+
+const findSubcommandIndex = (gitTokens: readonly string[], index = 0): number => {
+  const token = gitTokens[index];
+  if (token === undefined) {
+    return -1;
+  }
+  if (OPTIONS_WITH_VALUE.has(token)) {
+    return findSubcommandIndex(gitTokens, index + 2);
+  }
+  if (token.startsWith("-")) {
+    return findSubcommandIndex(gitTokens, index + 1);
+  }
+  return index;
+};
+
+const isHooksPathOverride = (
+  gitTokens: readonly string[],
+  subcommand: string | undefined,
+  subcommandTokens: readonly string[],
+): boolean => {
+  const overridesViaFlag = gitTokens.some(
+    (token, index) =>
+      token === "-c" && (gitTokens[index + 1]?.toLowerCase().startsWith(HOOKS_PATH_KEY) ?? false),
+  );
+  if (overridesViaFlag) {
+    return true;
+  }
+  if (subcommand !== "config" || subcommandTokens.some((token) => CONFIG_READ_FLAGS.has(token))) {
+    return false;
+  }
+  const keyIndex = subcommandTokens.findIndex((token) => token.toLowerCase() === HOOKS_PATH_KEY);
+  return keyIndex !== -1 && keyIndex + 1 < subcommandTokens.length;
+};
+
+const checkCommand = (tokens: readonly string[]): Decision => {
+  if (tokens.some((token) => /^LEFTHOOK(?:_EXCLUDE)?=/iu.test(token))) {
+    return deny(HOOK_DENY);
+  }
+  const gitTokens = extractGitTokens(tokens);
+  if (gitTokens === undefined) {
+    return ASK;
+  }
+  const subcommandIndex = findSubcommandIndex(gitTokens);
+  const subcommand = subcommandIndex === -1 ? undefined : gitTokens[subcommandIndex];
+  const subcommandTokens = subcommandIndex === -1 ? [] : gitTokens.slice(subcommandIndex + 1);
+
+  if (isHooksPathOverride(gitTokens, subcommand, subcommandTokens)) {
+    return deny(HOOK_DENY);
+  }
+  if (
+    subcommand !== undefined &&
+    HOOK_SUBCOMMANDS.has(subcommand) &&
+    subcommandTokens.includes("--no-verify")
+  ) {
+    return deny(HOOK_DENY);
+  }
+  if (subcommand === "commit" && subcommandTokens.includes("-n")) {
+    return deny(HOOK_DENY);
+  }
+  if (subcommand === "push") {
+    if (subcommandTokens.some((token) => DENY_PUSH_FLAGS.has(token))) {
+      return deny(PUSH_DENY);
+    }
+    if (subcommandTokens.some((token) => ASK_PUSH_FLAGS.has(token.split("=")[0] ?? ""))) {
+      return { decision: "force_ask", reason: PUSH_ASK };
+    }
+  }
+  return ASK;
+};
+
+export const evaluateCommand = (command: string): Decision => {
+  const decisions = splitCommands(command).map(checkCommand);
+  return (
+    decisions.find((item) => item.decision === "deny") ??
+    decisions.find((item) => item.decision === "force_ask") ??
+    ASK
+  );
+};
 
 const isObject = (value: unknown): value is Readonly<Record<string, unknown>> =>
   typeof value === "object" && Boolean(value) && !Array.isArray(value);
-
-const sanitize = (command: string): string =>
-  command
-    .replaceAll(/\d?>&\d+/gu, "")
-    .replaceAll(/(-[a-zA-Z]*m|--message|--body|--title|--grep)[\s=]*'[^']*'/gu, "$1")
-    .replaceAll(/(-[a-zA-Z]*m|--message|--body|--title|--grep)[\s=]*"(?:\\.|[^"\\])*"/gu, "$1")
-    .split("\n")
-    .reduce<readonly [string, string | undefined]>(
-      ([output, end], line) => {
-        if (end !== undefined) {
-          return [output, line.trim() === end ? undefined : end];
-        }
-        const marker =
-          /(?<!<)<<(?!<)-?\s*([^\s;&|()<>]+)/u.exec(line)?.[1]?.replaceAll(/['"\\]/gu, "") ?? "";
-        return [`${output}\n${line}`, marker === "" ? undefined : marker];
-      },
-      ["", undefined],
-    )[0];
-
-export const evaluateCommand = (command: string): Decision => {
-  const cleaned = sanitize(command);
-  const denied = DENY_RULES.find(([pattern]) => pattern.test(cleaned));
-  if (denied) {
-    return deny(denied[1]);
-  }
-  const ask = FORCE_ASK_RULES.find(([pattern]) => pattern.test(cleaned));
-  return ask ? { decision: "force_ask", reason: ask[1] } : ASK;
-};
 
 const run = (): Decision => {
   const input: unknown = JSON.parse(readFileSync(0, "utf8"));
