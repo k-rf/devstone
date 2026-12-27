@@ -14,5 +14,14 @@
         "run": "pnpm commitlint --config packages/configs/commitlint/src/commitlint.config.ts --edit {1}"
       }
     }
+  },
+  "pre-push": {
+    "commands": {
+      "protect-main": {
+        "use_stdin": true,
+        "files": "echo lefthook.jsonc",
+        "run": "sh -c 'while read -r _ _ remote _; do if [ \"$remote\" = refs/heads/main ] || [ \"$remote\" = refs/heads/master ]; then echo \"保護ブランチ ($remote) への push は禁止されています。\" >&2; exit 1; fi; done' -- {files}"
+      }
+    }
   }
 }
