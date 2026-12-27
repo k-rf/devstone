@@ -19,8 +19,9 @@
     "commands": {
       "protect-main": {
         "use_stdin": true,
+        // HEAD == @{push} 時（HEAD:main 等）に lefthook が no matching push files でスキップするのを防ぐため files と {files} を明示する
         "files": "echo lefthook.jsonc",
-        "run": "sh -c 'while read -r _ _ remote _; do if [ \"$remote\" = refs/heads/main ] || [ \"$remote\" = refs/heads/master ]; then echo \"保護ブランチ ($remote) への push は禁止されています。\" >&2; exit 1; fi; done' -- {files}"
+        "run": "sh scripts/protect-main-push.sh {files}"
       }
     }
   }
