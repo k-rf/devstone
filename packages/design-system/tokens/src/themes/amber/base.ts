@@ -1,5 +1,5 @@
-import { type BaseThemeContract } from "../base-theme-contract.js";
 import { defaultBase } from "../default-base.js";
+import { type BaseThemeContract } from "../types/base-theme-contract.js";
 
 /**
  * Amber テーマにおけるモード共通の Semantic トークン定義です。

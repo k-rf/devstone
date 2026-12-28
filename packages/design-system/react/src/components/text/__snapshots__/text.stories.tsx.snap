@@ -1,0 +1,65 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Default 1`] = `
+<div>
+  <div
+    class="provider_providerRoot__1xkzv7r0"
+    data-theme-mode="light"
+    data-theme-name="quartz"
+  >
+    <div
+      style="box-sizing: border-box; min-height: 100vh; padding: 16px;"
+    >
+      <p
+        class="text_textRecipe__31rhtg0 text_textRecipe_size_md__31rhtg3 text_textRecipe_weight_regular__31rhtg9 text_textRecipe_tone_default__31rhtgd text_textRecipe_family_body__31rhtgm"
+      >
+        構造を際立たせる標準テキストです。
+      </p>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Elements And Typography 1`] = `
+<div>
+  <div
+    class="provider_providerRoot__1xkzv7r0"
+    data-theme-mode="light"
+    data-theme-name="quartz"
+  >
+    <div
+      style="box-sizing: border-box; min-height: 100vh; padding: 16px;"
+    >
+      <div
+        style="display: flex; flex-direction: column; gap: 8px;"
+      >
+        <h1
+          class="text_textRecipe__31rhtg0 text_textRecipe_size_3xl__31rhtg7 text_textRecipe_weight_bold__31rhtgc text_textRecipe_tone_default__31rhtgd text_textRecipe_family_heading__31rhtgn"
+        >
+          見出し H1
+        </h1>
+        <h2
+          class="text_textRecipe__31rhtg0 text_textRecipe_size_xl__31rhtg5 text_textRecipe_weight_semibold__31rhtgb text_textRecipe_tone_accent__31rhtgg text_textRecipe_family_heading__31rhtgn"
+        >
+          見出し H2
+        </h2>
+        <span
+          class="text_textRecipe__31rhtg0 text_textRecipe_size_sm__31rhtg2 text_textRecipe_weight_medium__31rhtga text_textRecipe_tone_muted__31rhtge text_textRecipe_family_body__31rhtgm"
+        >
+          補助テキスト
+        </span>
+        <code
+          class="text_textRecipe__31rhtg0 text_textRecipe_size_sm__31rhtg2 text_textRecipe_weight_regular__31rhtg9 text_textRecipe_tone_info__31rhtgh text_textRecipe_family_mono__31rhtgo"
+        >
+          const token = "color.fg.default";
+        </code>
+        <div
+          class="text_textRecipe__31rhtg0 text_textRecipe_size_xs__31rhtg1 text_textRecipe_weight_regular__31rhtg9 text_textRecipe_tone_danger__31rhtgk text_textRecipe_family_body__31rhtgm"
+        >
+          エラーメッセージ
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;

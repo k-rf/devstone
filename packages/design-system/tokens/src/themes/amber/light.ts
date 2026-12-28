@@ -1,4 +1,4 @@
-import { type ThemeContract } from "../theme-contract.js";
+import { type ThemeContract } from "../types/theme-contract.js";
 
 import { amberBase } from "./base.js";
 import { amberLightColor } from "./light-color.js";

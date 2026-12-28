@@ -58,6 +58,22 @@ describe("正常系", () => {
     expectTypeOf(semanticTokens).toExtend<SemanticTokenTree<SamplePrimitives>>();
     expectTypeOf(semanticTokens).toExtend<TokenTree>();
   });
+
+  it("ルートや中間グループ階層に $description を含むツリーが SemanticTokenTree および TokenTree を満たすこと", () => {
+    const describedSemantic = {
+      $description: "Semantic token root",
+      bg: {
+        $description: "Background color roles",
+        canvas: {
+          $type: "color",
+          $value: "{color.neutral.50}",
+        },
+      },
+    } as const satisfies SemanticTokenTree<SamplePrimitives>;
+
+    expectTypeOf(describedSemantic).toExtend<SemanticTokenTree<SamplePrimitives>>();
+    expectTypeOf(describedSemantic).toExtend<TokenTree>();
+  });
 });
 
 describe("異常系", () => {
@@ -104,5 +120,26 @@ describe("異常系", () => {
     } as const;
 
     expectTypeOf(invalidSemantic).not.toExtend<SemanticTokenTree<SamplePrimitives>>();
+  });
+
+  it("グループ階層に不正な型の $description や生の文字列子ノードを指定した場合はコンパイルエラーになること", () => {
+    const invalidDescription = {
+      $description: 123,
+      bg: {
+        canvas: {
+          $type: "color",
+          $value: "{color.neutral.50}",
+        },
+      },
+    } as const;
+
+    const invalidStringChild = {
+      bg: {
+        label: "not-a-token",
+      },
+    } as const;
+
+    expectTypeOf(invalidDescription).not.toExtend<SemanticTokenTree<SamplePrimitives>>();
+    expectTypeOf(invalidStringChild).not.toExtend<SemanticTokenTree<SamplePrimitives>>();
   });
 });

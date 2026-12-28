@@ -1,4 +1,4 @@
-import { type Theme } from "../theme.js";
+import { type Theme } from "../types/theme.js";
 
 import { quartzDark } from "./dark.js";
 import { quartzLight } from "./light.js";

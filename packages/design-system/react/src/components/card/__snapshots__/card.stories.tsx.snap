@@ -1,0 +1,104 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Default 1`] = `
+<div>
+  <div
+    class="provider_providerRoot__1xkzv7r0"
+    data-theme-mode="light"
+    data-theme-name="quartz"
+  >
+    <div
+      style="box-sizing: border-box; min-height: 100vh; padding: 16px;"
+    >
+      <div
+        class="card-root_cardRootRecipe__yz1se40 card-root_cardRootRecipe_variant_outline__yz1se41"
+        data-testid="card-default"
+      >
+        <div
+          class="card-header_cardHeaderRecipe__1tjhfgu0 card-header_cardHeaderRecipe_size_md__1tjhfgu2"
+        >
+          <h3
+            class="text_textRecipe__31rhtg0 text_textRecipe_size_lg__31rhtg4 text_textRecipe_weight_semibold__31rhtgb text_textRecipe_tone_default__31rhtgd text_textRecipe_family_heading__31rhtgn"
+          >
+            タスク詳細
+          </h3>
+        </div>
+        <div
+          class="card-body_cardBodyRecipe__7mgpcw0 card-body_cardBodyRecipe_size_md__7mgpcw2"
+        >
+          <p
+            class="text_textRecipe__31rhtg0 text_textRecipe_size_md__31rhtg3 text_textRecipe_weight_regular__31rhtg9 text_textRecipe_tone_muted__31rhtge text_textRecipe_family_body__31rhtgm"
+          >
+            余白のリズムと境界線だけで構造を際立たせるカードです。
+          </p>
+        </div>
+        <div
+          class="card-footer_cardFooterRecipe__nqwa310 card-footer_cardFooterRecipe_size_md__nqwa312"
+        >
+          <span
+            class="badge_badgeRecipe__1otev1p0 badge_badgeRecipe_tone_success__1otev1p4 badge_badgeRecipe_variant_subtle__1otev1p7 badge_badgeRecipe_size_sm__1otev1pa badge_badgeRecipe_compound_9__1otev1pl"
+          >
+            進行中
+          </span>
+          <button
+            class="button_buttonRecipe__uhmd470 button_buttonRecipe_variant_solid__uhmd471 button_buttonRecipe_size_sm__uhmd476"
+            tabindex="0"
+            type="button"
+          >
+            開く
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Subtle Small 1`] = `
+<div>
+  <div
+    class="provider_providerRoot__1xkzv7r0"
+    data-theme-mode="light"
+    data-theme-name="quartz"
+  >
+    <div
+      style="box-sizing: border-box; min-height: 100vh; padding: 16px;"
+    >
+      <div
+        class="card-root_cardRootRecipe__yz1se40 card-root_cardRootRecipe_variant_subtle__yz1se42"
+        data-testid="card-subtle"
+      >
+        <div
+          class="card-header_cardHeaderRecipe__1tjhfgu0 card-header_cardHeaderRecipe_size_sm__1tjhfgu1"
+        >
+          <h4
+            class="text_textRecipe__31rhtg0 text_textRecipe_size_md__31rhtg3 text_textRecipe_weight_medium__31rhtga text_textRecipe_tone_default__31rhtgd text_textRecipe_family_heading__31rhtgn"
+          >
+            コンパクトカード
+          </h4>
+        </div>
+        <div
+          class="card-body_cardBodyRecipe__7mgpcw0 card-body_cardBodyRecipe_size_sm__7mgpcw1"
+        >
+          <p
+            class="text_textRecipe__31rhtg0 text_textRecipe_size_sm__31rhtg2 text_textRecipe_weight_regular__31rhtg9 text_textRecipe_tone_default__31rhtgd text_textRecipe_family_body__31rhtgm"
+          >
+            subtle バリアントかつ sm サイズの表示です。
+          </p>
+        </div>
+        <div
+          class="card-footer_cardFooterRecipe__nqwa310 card-footer_cardFooterRecipe_size_sm__nqwa311"
+        >
+          <button
+            class="button_buttonRecipe__uhmd470 button_buttonRecipe_variant_ghost__uhmd474 button_buttonRecipe_size_sm__uhmd476"
+            tabindex="0"
+            type="button"
+          >
+            閉じる
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;

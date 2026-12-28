@@ -1,0 +1,141 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Default 1`] = `
+<div>
+  <div
+    class="provider_providerRoot__1xkzv7r0"
+    data-theme-mode="light"
+    data-theme-name="quartz"
+  >
+    <div
+      style="box-sizing: border-box; min-height: 100vh; padding: 16px;"
+    >
+      <button
+        class="button_buttonRecipe__uhmd470 button_buttonRecipe_variant_solid__uhmd471 button_buttonRecipe_size_md__uhmd477"
+        tabindex="0"
+        type="button"
+      >
+        保存する
+      </button>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Disabled 1`] = `
+<div>
+  <div
+    class="provider_providerRoot__1xkzv7r0"
+    data-theme-mode="light"
+    data-theme-name="quartz"
+  >
+    <div
+      style="box-sizing: border-box; min-height: 100vh; padding: 16px;"
+    >
+      <button
+        class="button_buttonRecipe__uhmd470 button_buttonRecipe_variant_solid__uhmd471 button_buttonRecipe_size_md__uhmd477"
+        data-disabled=""
+        disabled=""
+        tabindex="0"
+        type="button"
+      >
+        無効ボタン
+      </button>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Sizes 1`] = `
+<div>
+  <div
+    class="provider_providerRoot__1xkzv7r0"
+    data-theme-mode="light"
+    data-theme-name="quartz"
+  >
+    <div
+      style="box-sizing: border-box; min-height: 100vh; padding: 16px;"
+    >
+      <div
+        style="display: flex; align-items: center; gap: 8px;"
+      >
+        <button
+          class="button_buttonRecipe__uhmd470 button_buttonRecipe_variant_solid__uhmd471 button_buttonRecipe_size_sm__uhmd476"
+          tabindex="0"
+          type="button"
+        >
+          Small
+        </button>
+        <button
+          class="button_buttonRecipe__uhmd470 button_buttonRecipe_variant_solid__uhmd471 button_buttonRecipe_size_md__uhmd477"
+          tabindex="0"
+          type="button"
+        >
+          Medium
+        </button>
+        <button
+          class="button_buttonRecipe__uhmd470 button_buttonRecipe_variant_solid__uhmd471 button_buttonRecipe_size_lg__uhmd478"
+          tabindex="0"
+          type="button"
+        >
+          Large
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Variants 1`] = `
+<div>
+  <div
+    class="provider_providerRoot__1xkzv7r0"
+    data-theme-mode="light"
+    data-theme-name="quartz"
+  >
+    <div
+      style="box-sizing: border-box; min-height: 100vh; padding: 16px;"
+    >
+      <div
+        style="display: flex; gap: 8px; flex-wrap: wrap;"
+      >
+        <button
+          class="button_buttonRecipe__uhmd470 button_buttonRecipe_variant_solid__uhmd471 button_buttonRecipe_size_md__uhmd477"
+          tabindex="0"
+          type="submit"
+        >
+          Solid
+        </button>
+        <button
+          class="button_buttonRecipe__uhmd470 button_buttonRecipe_variant_subtle__uhmd472 button_buttonRecipe_size_md__uhmd477"
+          tabindex="0"
+          type="button"
+        >
+          Subtle
+        </button>
+        <button
+          class="button_buttonRecipe__uhmd470 button_buttonRecipe_variant_outline__uhmd473 button_buttonRecipe_size_md__uhmd477"
+          tabindex="0"
+          type="button"
+        >
+          Outline
+        </button>
+        <button
+          class="button_buttonRecipe__uhmd470 button_buttonRecipe_variant_ghost__uhmd474 button_buttonRecipe_size_md__uhmd477"
+          tabindex="0"
+          type="button"
+        >
+          Ghost
+        </button>
+        <button
+          class="button_buttonRecipe__uhmd470 button_buttonRecipe_variant_danger__uhmd475 button_buttonRecipe_size_md__uhmd477"
+          tabindex="0"
+          type="button"
+        >
+          Danger
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+`;

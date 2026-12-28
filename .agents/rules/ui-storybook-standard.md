@@ -17,13 +17,13 @@ UI コンポーネントの単体テストやインタラクションテスト�
 **Storybook の play 関数内で完結させます**。
 
 - `vitest` 等を用いた個別の `*.spec.tsx` の作成は原則禁止します。
-- `@storybook/test` から `within`, `userEvent`, `expect` などをインポートして、
+- `storybook/test` から `within`, `userEvent`, `expect` などをインポートして、
   `play` 関数内でインタラクションとアサーションを記述します。
 
 ### play 関数の記述例
 
 ```typescript
-import { expect, userEvent, within } from "@storybook/test";
+import { expect, userEvent, within } from "storybook/test";
 
 export const InteractionTest = {
   play: async ({ canvasElement }) => {
@@ -57,7 +57,7 @@ export const InteractionTest = {
 - グローバルの `.storybook/preview.ts` の `tags` に `["autodocs"]` を指定してください。
 
   ```typescript
-  import type { Preview } from "@storybook/react";
+  import { type Preview } from "@storybook/react-vite";
 
   const preview: Preview = {
     // ...
@@ -78,7 +78,7 @@ export const InteractionTest = {
 - **Meta オブジェクトの定義**:
 
   ```typescript
-  import { type Meta } from "@storybook/react";
+  import { type Meta } from "@storybook/react-vite";
 
   const meta = {
     component: MyComponent,
@@ -91,7 +91,7 @@ export const InteractionTest = {
 - **Story オブジェクトの定義**:
 
   ```typescript
-  import { type StoryObj } from "@storybook/react";
+  import { type StoryObj } from "@storybook/react-vite";
 
   type Story = StoryObj<typeof MyComponent>;
 

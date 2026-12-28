@@ -1,4 +1,4 @@
-import { type BaseThemeContract } from "./base-theme-contract.js";
+import { type BaseThemeContract } from "./types/base-theme-contract.js";
 
 /**
  * モード・テーマ共通で標準となる Semantic ベース定義です。

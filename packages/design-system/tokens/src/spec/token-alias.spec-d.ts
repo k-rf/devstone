@@ -4,8 +4,11 @@ import { type TokenAlias } from "./token-alias.js";
 import { type TokenTree } from "./token-tree.js";
 
 const samplePrimitives = {
+  $description: "Sample primitive tokens",
   color: {
+    $description: "Color tokens",
     blue: {
+      $description: "Blue scale",
       500: {
         $type: "color",
         $value: "#3b82f6",

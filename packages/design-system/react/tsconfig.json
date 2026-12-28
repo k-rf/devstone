@@ -1,0 +1,27 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "rootDir": ".",
+    "customConditions": ["dev"],
+    "outDir": "dist"
+  },
+  "include": ["src", "scripts", "*.ts", ".storybook/**/*.ts", ".storybook/**/*.tsx"],
+  "references": [
+    {
+      "path": "../../configs/eslint"
+    },
+    {
+      "path": "../../configs/typescript"
+    },
+    {
+      "path": "../../configs/vitest"
+    },
+    {
+      "path": "../compiler"
+    },
+    {
+      "path": "../tokens"
+    }
+  ]
+}
