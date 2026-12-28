@@ -14,5 +14,15 @@
         "run": "pnpm commitlint --config packages/configs/commitlint/src/commitlint.config.ts --edit {1}"
       }
     }
+  },
+  "pre-push": {
+    "commands": {
+      "protect-main": {
+        "use_stdin": true,
+        // HEAD == @{push} 時（HEAD:main 等）に lefthook が no matching push files でスキップするのを防ぐため files と {files} を明示する
+        "files": "echo lefthook.jsonc",
+        "run": "sh scripts/protect-main-push.sh {files}"
+      }
+    }
   }
 }

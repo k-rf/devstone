@@ -19,6 +19,7 @@ NO_TTY=1 proto install --quiet
 python "${SCRIPT_DIR}/pin-proto-globals.py" .prototools
 
 "${SCRIPT_DIR}/install-ghealth.sh"
+"${SCRIPT_DIR}/install-gh-stack.sh"
 
 pnpm install
 moon run :build

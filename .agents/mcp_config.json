@@ -5,6 +5,9 @@
     },
     "linear": {
       "url": "https://mcp.linear.app/mcp"
+    },
+    "miro": {
+      "url": "https://mcp.miro.com/"
     }
   }
 }

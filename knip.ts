@@ -2,13 +2,16 @@ import { type KnipConfig } from "knip";
 
 const config: KnipConfig = {
   ignoreBinaries: ["moon", "op"],
-  ignoreDependencies: ["commitlint", "lint-staged", "nyc", "lefthook"],
+  ignoreDependencies: ["commitlint", "nyc", "lefthook"],
   lefthook: false,
   workspaces: {
     ".": {
-      entry: ["eslint.format.config.ts"],
+      entry: ["eslint.format.config.ts", "scripts/git-guard.ts", "scripts/**/*.spec.ts"],
     },
-    "apps/agent-analytics": {},
+    "apps/agent-analytics": {
+      entry: ["src/main.ts"],
+      project: ["src/**/*.ts"],
+    },
     "apps/easel": {
       entry: ["src/main.ts", "src/**/*.spec-d.ts"],
       project: ["src/**/*.ts"],

@@ -34,10 +34,11 @@ ENV LANG=ja_JP.UTF-8
 # ------------------------------------------------------------------------------
 RUN SNIPPET="export PROMPT_COMMAND='history -a' && export HISTFILE=/commandhistory/.bash_history" \
   && mkdir -p /commandhistory ${REMOTE_HOME}/.vscode-server/extensions ${REMOTE_HOME}/.ssh \
-    ${REMOTE_HOME}/.config/orca ${REMOTE_HOME}/.config/ghealth \
+    ${REMOTE_HOME}/.config/orca ${REMOTE_HOME}/.config/ghealth ${REMOTE_HOME}/.config/gcloud \
+    ${REMOTE_HOME}/.pulumi ${REMOTE_HOME}/.docker \
   && touch /commandhistory/.bash_history \
   && chown -R ${REMOTE_USER}:${REMOTE_USER} /commandhistory ${REMOTE_HOME}/.vscode-server ${REMOTE_HOME}/.ssh \
-    ${REMOTE_HOME}/.config \
+    ${REMOTE_HOME}/.config ${REMOTE_HOME}/.pulumi ${REMOTE_HOME}/.docker \
   && echo ${SNIPPET} >> "${REMOTE_HOME}/.bashrc"
 
 # Orca serve（ヘッドレス。AppImage は実行せず SquashFS として展開する）
@@ -54,6 +55,42 @@ RUN mkdir -p /opt/orca \
 RUN curl -sSL https://github.com/Wilfred/difftastic/releases/download/0.71.0/difft-0.71.0-x86_64-unknown-linux-gnu.tar.gz \
   | tar -xz -C /usr/local/bin \
   && chmod +x /usr/local/bin/difft
+
+# Google Cloud CLI
+# ------------------------------------------------------------------------------
+RUN curl -fsSL https://packages.cloud.google.com/apt/doc/apt-key.gpg -o /tmp/cloud.google.gpg.asc \
+  && gpg --dearmor -o /usr/share/keyrings/cloud.google.gpg /tmp/cloud.google.gpg.asc \
+  && chmod a+r /usr/share/keyrings/cloud.google.gpg \
+  && rm -f /tmp/cloud.google.gpg.asc \
+  && echo "deb [signed-by=/usr/share/keyrings/cloud.google.gpg] https://packages.cloud.google.com/apt cloud-sdk main" > /etc/apt/sources.list.d/google-cloud-sdk.list \
+  && apt-get update \
+  && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends google-cloud-cli \
+  && rm -rf /var/lib/apt/lists/*
+
+# Pulumi CLI
+# ------------------------------------------------------------------------------
+ARG PULUMI_VERSION=3.278.0
+RUN set -eu; \
+  ARCH="$(dpkg --print-architecture)"; \
+  case "${ARCH}" in \
+    amd64) \
+      PULUMI_ARCH="x64"; \
+      PULUMI_SHA256="bc1b25c6ae82793ba1f0b890b2a6c0d380652694e42e8a2556736071eda9f583" \
+      ;; \
+    arm64) \
+      PULUMI_ARCH="arm64"; \
+      PULUMI_SHA256="35de8596e629caf1556ac7560cdbd5b09a07a096dda0e0dd035d09bb5a3287cb" \
+      ;; \
+    *) \
+      echo "Unsupported architecture for Pulumi CLI: ${ARCH}" >&2; \
+      exit 1 \
+      ;; \
+  esac; \
+  curl -fsSL "https://get.pulumi.com/releases/sdk/pulumi-v${PULUMI_VERSION}-linux-${PULUMI_ARCH}.tar.gz" \
+    -o /tmp/pulumi.tar.gz; \
+  echo "${PULUMI_SHA256}  /tmp/pulumi.tar.gz" | sha256sum -c -; \
+  tar -xzf /tmp/pulumi.tar.gz --strip-components=1 --no-same-owner -C /usr/local/bin; \
+  rm -f /tmp/pulumi.tar.gz
 
 # ローカルにパッケージのインストール
 # ------------------------------------------------------------------------------
