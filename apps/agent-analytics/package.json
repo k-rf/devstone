@@ -10,7 +10,7 @@
   "scripts": {
     "clean": "rimraf dist",
     "build": "tsc -p tsconfig.build.json",
-    "build:bun": "bun build src/main.ts --outfile dist/bun/agent-analytics.js --target bun",
+    "build:binary": "bun build src/main.ts --compile --outfile dist/agent-analytics",
     "typecheck": "tsc -p tsconfig.check.json",
     "lint": "eslint --fix --max-warnings 0",
     "test": "vitest run"

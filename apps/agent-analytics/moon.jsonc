@@ -13,6 +13,29 @@
   },
 
   "tasks": {
+    "build-binary": {
+      "description": "単一実行バイナリ（dist/agent-analytics）をビルドします。",
+      "command": "pnpm run build:binary",
+      "inputs": [
+        "src/**/*",
+        "!src/**/*.spec.ts",
+        "!src/**/*.spec-d.ts",
+        "!src/test-utils/**",
+        "package.json",
+        "tsconfig.json",
+        "tsconfig.base.json"
+      ],
+      "outputs": ["dist/agent-analytics"]
+    },
+    "install": {
+      "description": "単一実行バイナリをグローバル配置ディレクトリへアトミック配置します。",
+      "command": "sh scripts/install-binary.sh",
+      "dependsOn": ["build-binary"],
+      "options": {
+        "cache": false,
+        "runInCI": false
+      }
+    },
     "test": {
       "command": "pnpm run test",
       "outputs": ["coverage/**"]
