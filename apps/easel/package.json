@@ -18,9 +18,9 @@
     "@devstone/libs-json-canvas-spec": "workspace:*",
     "@devstone/libs-util": "workspace:*",
     "@effect/cli": "0.54.0",
-    "@effect/platform": "0.96.1",
+    "@effect/platform": "0.97.1",
     "@effect/platform-bun": "0.89.0",
-    "effect": "3.21.2",
+    "effect": "3.22.1",
     "nanoid": "5.1.11"
   },
   "devDependencies": {
@@ -33,6 +33,6 @@
     "eslint": "10.2.1",
     "memfs": "4.57.2",
     "typescript": "7.0.2",
-    "vitest": "4.1.5"
+    "vitest": "4.1.11"
   }
 }
