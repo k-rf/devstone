@@ -16,21 +16,58 @@ Antigravity の会話ログ（トランスクリプト）からエージェン�
   `tsc -p tsconfig.build.json` で `src/`（テストファイルを除く）を `dist/` へ出力します。
   モノレポ内の `bin`（`agent-analytics`）および通常の `bun` 実行で利用します。
 
-- **Bun 単一ファイルバンドル（`./dist/bun/agent-analytics.js` 生成）**
+- **単一バイナリビルド（`./dist/agent-analytics` 生成）**
 
   ```bash
-  pnpm --filter @devstone/agent-analytics build:bun
+  moon run agent-analytics:build-binary
   ```
 
-  `bun build` で依存関係を含めた単一ファイルバンドルを `dist/bun/agent-analytics.js` に出力します。
-  配布や単体配置を行いたい場合に利用します。
+  `bun build --compile` で Linux x64 / glibc 向けの単一実行バイナリを
+  `dist/agent-analytics` へ出力します（`dist/` 配下のため Git 管理外です）。
+  実行環境に `bun` やリポジトリのソースコードが無い状態でも単体で動作します。
+
+## グローバル配置（インストール）
+
+通常の `:build` タスクとは独立して、単一バイナリのビルドと配置を一括実行できます。
+
+```bash
+moon run agent-analytics:install
+```
+
+既定では `~/.gemini/bin/agent-analytics` へ権限 `0755`・同一ディレクトリ内の一時ファイルを
+経由したアトミック置換で配置します。
+配置先ディレクトリを変更したい場合は、環境変数 `AGENT_ANALYTICS_INSTALL_DIR` を指定します。
+
+```bash
+AGENT_ANALYTICS_INSTALL_DIR=~/custom/bin moon run agent-analytics:install
+```
+
+### Antigravity CLI 設定例
+
+`~/.gemini/antigravity-cli/settings.json` へ設定する際は、`statusLine` に以下のように記述します。
+バイナリ未配置の環境や dotfiles 再同期直後でも実行失敗を避けるため、配置済みバイナリの
+存在チェックを付けて呼び出します。
+
+```json
+{
+  "statusLine": {
+    "type": "command",
+    "command": "if [ -x ~/.gemini/bin/agent-analytics ]; then ~/.gemini/bin/agent-analytics statusline; fi",
+    "enabled": true
+  }
+}
+```
 
 ## CLI 実行方法
 
-ビルド後、標準入力（`stdin`）から `transcript_path`（または `transcriptPath`）を含む JSON を渡して
-`statusline` サブコマンドを実行できます。
+ビルドまたは配置後、標準入力（`stdin`）から `transcript_path`（または `transcriptPath`）を
+含む JSON を渡して `statusline` サブコマンドを実行できます。
 
 ```bash
+# グローバル配置済みの単一バイナリから実行
+echo '{"transcript_path":"transcript.jsonl"}' | ~/.gemini/bin/agent-analytics statusline
+
+# TypeScript ビルド成果物を bun で実行
 echo '{"transcript_path":"transcript.jsonl"}' | bun apps/agent-analytics/dist/main.js statusline
 ```
 
