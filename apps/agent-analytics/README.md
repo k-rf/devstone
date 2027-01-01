@@ -44,11 +44,18 @@ AGENT_ANALYTICS_INSTALL_DIR=~/custom/bin moon run agent-analytics:install
 
 ### Antigravity CLI 設定例
 
-`~/.gemini/antigravity-cli/settings.json` 等から呼び出す際は、配置済みバイナリの
-存在チェックを付けて指定します。
+`~/.gemini/antigravity-cli/settings.json` へ設定する際は、`statusLine` に以下のように記述します。
+バイナリ未配置の環境や dotfiles 再同期直後でも実行失敗を避けるため、配置済みバイナリの
+存在チェックを付けて呼び出します。
 
-```text
-[ -x ~/.gemini/bin/agent-analytics ] && ~/.gemini/bin/agent-analytics statusline
+```json
+{
+  "statusLine": {
+    "type": "command",
+    "command": "[ -x ~/.gemini/bin/agent-analytics ] && ~/.gemini/bin/agent-analytics statusline",
+    "enabled": true
+  }
+}
 ```
 
 ## CLI 実行方法
