@@ -14,6 +14,10 @@ jobs:
   check:
     name: Run Checks
     runs-on: ubuntu-latest
+    # moon の既定レジストリが ghcr.io/titon へ移行したら削除する（proto >= 0.65.3 を確認）
+    env:
+      MOON_BUILTIN_REGISTRY_NAMESPACE: titon
+      PROTO_BUILTIN_REGISTRY_NAMESPACE: titon
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -21,7 +25,7 @@ jobs:
           fetch-depth: 0
 
       - name: Setup toolchain
-        uses: moonrepo/setup-toolchain@v0
+        uses: titon/setup-toolchain@v0
         with:
           auto-install: true
 
