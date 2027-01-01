@@ -16,7 +16,10 @@
     "build-binary": {
       "description": "単一実行バイナリ（dist/agent-analytics）をビルドします。",
       "command": "pnpm run build:binary",
+      "dependsOn": ["^:build"],
       "inputs": [
+        "/.prototools",
+        "/packages/configs/typescript/base.json",
         "src/**/*",
         "!src/**/*.spec.ts",
         "!src/**/*.spec-d.ts",
