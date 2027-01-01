@@ -52,6 +52,11 @@ else
   TMP_TEMPLATE="${INSTALL_DIR}/.agent-analytics.tmp.XXXXXX"
 fi
 
+if [ -d "$DEST_PATH" ]; then
+  printf 'Error: 配置先パスが既存ディレクトリのため配置できません: %s\n' "$DEST_PATH" >&2
+  exit 1
+fi
+
 mkdir -p -- "$INSTALL_DIR"
 
 TMP_FILE=""
