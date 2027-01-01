@@ -75,7 +75,7 @@ on_signal() {
 trap cleanup EXIT
 trap on_signal HUP INT TERM
 
-TMP_FILE=$(mktemp "$TMP_TEMPLATE")
+TMP_FILE=$(mktemp -- "$TMP_TEMPLATE")
 cp -- "$SRC_BIN" "$TMP_FILE"
 chmod 0755 -- "$TMP_FILE"
 mv -f -- "$TMP_FILE" "$DEST_PATH"
