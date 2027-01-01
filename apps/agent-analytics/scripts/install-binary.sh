@@ -1,9 +1,10 @@
 #!/usr/bin/env sh
 set -eu
 
+BIN_NAME="agent-analytics"
 SCRIPT_DIR=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 PKG_ROOT=$(CDPATH='' cd -- "$SCRIPT_DIR/.." && pwd)
-SRC_BIN="${PKG_ROOT}/dist/agent-analytics"
+SRC_BIN="${PKG_ROOT}/dist/${BIN_NAME}"
 
 if [ ! -f "$SRC_BIN" ]; then
   printf 'Error: ビルド済みバイナリが見つかりません: %s\n' "$SRC_BIN" >&2
@@ -14,14 +15,7 @@ fi
 if [ -n "${AGENT_ANALYTICS_INSTALL_DIR:-}" ]; then
   INSTALL_DIR="$AGENT_ANALYTICS_INSTALL_DIR"
   case "$INSTALL_DIR" in
-    '~')
-      if [ -z "${HOME:-}" ]; then
-        printf 'Error: HOME が未設定のため %s を展開できません。\n' "$INSTALL_DIR" >&2
-        exit 1
-      fi
-      INSTALL_DIR="$HOME"
-      ;;
-    '~/'*)
+    '~' | '~/'*)
       if [ -z "${HOME:-}" ]; then
         printf 'Error: HOME が未設定のため %s を展開できません。\n' "$INSTALL_DIR" >&2
         exit 1
@@ -44,13 +38,9 @@ while [ "$INSTALL_DIR" != "/" ]; do
   esac
 done
 
-if [ "$INSTALL_DIR" = "/" ]; then
-  DEST_PATH="/agent-analytics"
-  TMP_TEMPLATE="/.agent-analytics.tmp.XXXXXX"
-else
-  DEST_PATH="${INSTALL_DIR}/agent-analytics"
-  TMP_TEMPLATE="${INSTALL_DIR}/.agent-analytics.tmp.XXXXXX"
-fi
+INSTALL_PREFIX="${INSTALL_DIR%/}"
+DEST_PATH="${INSTALL_PREFIX}/${BIN_NAME}"
+TMP_TEMPLATE="${INSTALL_PREFIX}/.${BIN_NAME}.tmp.XXXXXX"
 
 if [ -d "$DEST_PATH" ]; then
   printf 'Error: 配置先パスが既存ディレクトリのため配置できません: %s\n' "$DEST_PATH" >&2
@@ -83,4 +73,4 @@ mv -f -- "$TMP_FILE" "$DEST_PATH"
 TMP_FILE=""
 trap - EXIT HUP INT TERM
 
-printf 'Installed agent-analytics to %s\n' "$DEST_PATH"
+printf 'Installed %s to %s\n' "$BIN_NAME" "$DEST_PATH"
