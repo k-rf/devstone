@@ -52,7 +52,7 @@ AGENT_ANALYTICS_INSTALL_DIR=~/custom/bin moon run agent-analytics:install
 {
   "statusLine": {
     "type": "command",
-    "command": "[ -x ~/.gemini/bin/agent-analytics ] && ~/.gemini/bin/agent-analytics statusline",
+    "command": "if [ -x ~/.gemini/bin/agent-analytics ]; then ~/.gemini/bin/agent-analytics statusline; fi",
     "enabled": true
   }
 }
