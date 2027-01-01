@@ -21,7 +21,7 @@
     "@effect/platform": "0.97.1",
     "@effect/platform-bun": "0.89.0",
     "effect": "3.22.1",
-    "nanoid": "5.1.11"
+    "nanoid": "5.1.16"
   },
   "devDependencies": {
     "@devstone/configs-eslint": "workspace:*",
