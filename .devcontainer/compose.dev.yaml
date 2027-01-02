@@ -60,7 +60,7 @@ x-volume-ghealth: &volume-ghealth
 
 x-volume-orca: &volume-orca
   type: bind
-  source: ${HOME}/.orca
+  source: ${HOME}/.orca-devstone
   target: ${ROOT_REMOTE_HOME}/.orca
 
 x-volume-t3: &volume-t3
@@ -136,6 +136,10 @@ services:
       - type: volume
         source: root-orca-config
         target: ${ROOT_REMOTE_HOME}/.config/orca
+      - type: bind
+        source: ${HOME}/.orca-devstone/machine-id
+        target: /etc/machine-id
+        read_only: true
 
 networks:
   default:
